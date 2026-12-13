@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'Physics-Lab-Android-Test-Project.zip'
+      - 'Physics-Lab-Android-Test-Project*.zip'
       - '.github/workflows/build-apk.yml'
 
 jobs:
@@ -17,11 +17,19 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
       - name: Unpack project
-        run: unzip -q Physics-Lab-Android-Test-Project.zip
+        run: |
+          PROJECT_ZIP="$(find . -maxdepth 1 -type f -name 'Physics-Lab-Android-Test-Project*.zip' -print -quit)"
+          test -n "$PROJECT_ZIP"
+          unzip -q "$PROJECT_ZIP"
       - name: Build debug APK
         working-directory: physics-lab/android
         run: gradle assembleDebug
