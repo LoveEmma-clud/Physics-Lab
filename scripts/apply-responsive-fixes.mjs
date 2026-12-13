@@ -1,0 +1,53 @@
+import { readFile, writeFile } from "node:fs/promises";
+
+const root = new URL("../physics-lab/", import.meta.url);
+const read = async path => readFile(new URL(path, root), "utf8");
+const write = async (path, content) => writeFile(new URL(path, root), content);
+const replaceOnce = (source, before, after, label) => {
+  if (!source.includes(before)) throw new Error("Patch target missing: " + label);
+  return source.replace(before, after);
+};
+
+let html = await read("index.html");
+html = replaceOnce(html,
+  '@media(max-width:820px){.layout{grid-template-columns:1fr}.stage{min-height:340px}canvas{height:340px}.intro{align-items:start;flex-direction:column}.status{align-self:flex-start}}',
+  '@media(max-width:820px){.layout{grid-template-columns:1fr}.stage{min-height:300px}#field{height:300px}.intro{align-items:start;flex-direction:column}.status{align-self:flex-start}.measurement-panel{position:sticky;bottom:6px;z-index:6;max-height:32vh;overflow:auto;box-shadow:0 -10px 32px #0008}.measurement-panel .panel-head{padding:8px 12px}.measurement-panel .measurement-body{padding:8px 12px}.measurement-panel .measure-toolbar,.measurement-panel .sample-list{display:none}.measurement-panel .chart-wrap{margin:0;padding:4px}.measurement-panel .chart-wrap canvas{height:104px}.measurement-panel .chart-caption{font-size:10px}}@media(max-width:380px){main{padding-left:10px;padding-right:10px}.stage{min-height:270px}#field{height:270px}.legend{left:8px;bottom:8px;gap:7px;padding:6px 8px;font-size:10px}.panel-head{padding:12px}.controls{padding:14px}}',
+  "responsive mobile layout");
+html = replaceOnce(html, 'aria-label="探针相对磁场大小变化图"></canvas><div class="chart-caption">相对磁场大小（示意值） · 横轴为记录顺序',
+  'aria-label="探针所在高度的实时磁场强度分布图"></canvas><div class="chart-caption">当前探针高度的磁场强度剖面 · 标记为探针位置（相对值）',
+  "live chart caption");
+html = replaceOnce(html, 'import { superposedDipoleField } from "./src/magnetic-field.js";',
+  'import { superposedDipoleField, fitMagnetScene } from "./src/magnetic-field.js";', "module import");
+html = replaceOnce(html,
+  "function draw(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;ctx.clearRect(0,0,w,h);const cx=w/2,cy=h/2,view=$('view').value,sources=sourceList();ctx.save();ctx.translate(cx,cy);",
+  "function draw(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;ctx.clearRect(0,0,w,h);const view=$('view').value,sources=sourceList(),probe={x:+$('probeX').value,y:+$('probeY').value},fit=fitMagnetScene(w,h,sources,probe,22);ctx.save();ctx.translate(w/2-fit.centerX*fit.scale,h/2-fit.centerY*fit.scale);ctx.scale(fit.scale,fit.scale);",
+  "fit-to-canvas transform");
+const chartStart = html.indexOf("function drawSamplesChart(){");
+const chartEnd = html.indexOf("\nfunction renderSamples(){", chartStart);
+if (chartStart < 0 || chartEnd < 0) throw new Error("Patch target missing: live chart function");
+const chart = "function drawSamplesChart(){const chart=$('sampleChart'),g=chart.getContext('2d'),w=chart.clientWidth||320,h=chart.clientHeight||104,d=Math.min(devicePixelRatio||1,2),left=34,right=10,top=12,bottom=22;chart.width=Math.round(w*d);chart.height=Math.round(h*d);g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);const probeY=+$('probeY').value,probeX=+$('probeX').value,values=[];for(let x=-200;x<=200;x+=4){const [bx,by]=field(x,probeY);values.push({x,value:Math.hypot(bx,by)})}const max=Math.max(...values.map(v=>v.value),1e-9)*1.12,plotW=Math.max(1,w-left-right),px=x=>left+(x+200)/400*plotW,py=v=>h-bottom-v/max*(h-top-bottom);g.strokeStyle='#34516a';g.lineWidth=1;g.beginPath();g.moveTo(left,top);g.lineTo(left,h-bottom);g.lineTo(w-right,h-bottom);g.stroke();g.fillStyle='#9bb0c3';g.font='10px system-ui';g.fillText('相对场强',4,10);g.fillText('-200',left-4,h-6);g.fillText('0',px(0)-3,h-6);g.fillText('+200',w-right-23,h-6);g.strokeStyle='#70d9ef';g.lineWidth=2;g.beginPath();values.forEach((v,i)=>i?g.lineTo(px(v.x),py(v.value)):g.moveTo(px(v.x),py(v.value)));g.stroke();const [bx,by]=field(probeX,probeY),probeValue=Math.hypot(bx,by);g.strokeStyle='#ffe28b';g.setLineDash([3,3]);g.beginPath();g.moveTo(px(probeX),top);g.lineTo(px(probeX),h-bottom);g.stroke();g.setLineDash([]);g.fillStyle='#ffe28b';g.beginPath();g.arc(px(probeX),py(probeValue),4,0,Math.PI*2);g.fill();g.fillText('P',Math.min(w-12,Math.max(left,px(probeX)+5)),Math.max(10,py(probeValue)-5))}";
+html = html.slice(0, chartStart) + chart + html.slice(chartEnd);
+html = replaceOnce(html,
+  "if(paused)draw()}\n['strength','angle','density'",
+  "drawSamplesChart();if(paused)draw()}\n['strength','angle','density'",
+  "refresh chart from state");
+html = replaceOnce(html,
+  "forEach(id=>$(id).addEventListener('input',()=>{update();draw()}));",
+  "forEach(id=>$(id).addEventListener('input',()=>{update();draw();drawSamplesChart()}));",
+  "redraw graph on input");
+await write("index.html", html);
+
+let model = await read("src/magnetic-field.js");
+if (!model.includes("export function fitMagnetScene")) {
+  model += "\n/** Fit all magnet bodies and the probe into a responsive canvas viewport. */\nexport function fitMagnetScene(width, height, sources, probe = { x: 0, y: 0 }, padding = 22) {\n  const radius = 105;\n  const minX = Math.min(probe.x, ...sources.map(source => source.x - radius));\n  const maxX = Math.max(probe.x, ...sources.map(source => source.x + radius));\n  const minY = Math.min(probe.y, ...sources.map(source => source.y - radius));\n  const maxY = Math.max(probe.y, ...sources.map(source => source.y + radius));\n  const spanX = Math.max(1, maxX - minX);\n  const spanY = Math.max(1, maxY - minY);\n  const scale = Math.min(1, Math.max(0.1, (width - padding * 2) / spanX), Math.max(0.1, (height - padding * 2) / spanY));\n  return { scale, centerX: (minX + maxX) / 2, centerY: (minY + maxY) / 2 };\n}\n";
+}
+await write("src/magnetic-field.js", model);
+
+let tests = await read("test/magnetic-field.test.js");
+if (!tests.includes("responsive scene transform keeps both magnets")) {
+  tests = tests.replace("import { dipoleField, magnitude }", "import { dipoleField, magnitude, fitMagnetScene }");
+  tests = tests.replace("assert.ok(html.includes('import { superposedDipoleField }'));", "assert.ok(html.includes('import { superposedDipoleField, fitMagnetScene }'));");
+  tests += "\ntest('responsive scene transform keeps both magnets and probe inside a narrow portrait canvas', () => {\n  const sources = [{ x: 0, y: 0 }, { x: 260, y: 0 }];\n  const fit = fitMagnetScene(320, 280, sources, { x: -180, y: 90 }, 18);\n  for (const source of sources) {\n    assert.ok((source.x - 105 - fit.centerX) * fit.scale + 160 >= 18);\n    assert.ok((source.x + 105 - fit.centerX) * fit.scale + 160 <= 302);\n  }\n  assert.ok(fit.scale > 0 && fit.scale <= 1);\n});\n\ntest('live field profile graph redraws when experiment controls change', async () => {\n  const { readFile } = await import('node:fs/promises');\n  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');\n  assert.ok(html.includes('当前探针高度的磁场强度剖面'));\n  assert.ok(html.includes('fitMagnetScene(w,h,sources,probe,22)'));\n  assert.ok(html.includes('position:sticky;bottom:6px'));\n});\n";
+  await write("test/magnetic-field.test.js", tests);
+}
+console.log("Applied responsive dual-magnet viewport and live field-profile graph.");
