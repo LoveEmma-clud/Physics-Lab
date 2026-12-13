@@ -46,6 +46,7 @@ await write("src/magnetic-field.js", model);
 let tests = await read("test/magnetic-field.test.js");
 if (!tests.includes("responsive scene transform keeps both magnets")) {
   tests = tests.replace("import { dipoleField, magnitude }", "import { dipoleField, magnitude, fitMagnetScene }");
+  tests = tests.replace("assert.ok(html.includes('import { superposedDipoleField }'));", "assert.ok(html.includes('import { superposedDipoleField, fitMagnetScene }'));");
   tests += "\ntest('responsive scene transform keeps both magnets and probe inside a narrow portrait canvas', () => {\n  const sources = [{ x: 0, y: 0 }, { x: 260, y: 0 }];\n  const fit = fitMagnetScene(320, 280, sources, { x: -180, y: 90 }, 18);\n  for (const source of sources) {\n    assert.ok((source.x - 105 - fit.centerX) * fit.scale + 160 >= 18);\n    assert.ok((source.x + 105 - fit.centerX) * fit.scale + 160 <= 302);\n  }\n  assert.ok(fit.scale > 0 && fit.scale <= 1);\n});\n\ntest('live field profile graph redraws when experiment controls change', async () => {\n  const { readFile } = await import('node:fs/promises');\n  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');\n  assert.ok(html.includes('当前探针高度的磁场强度剖面'));\n  assert.ok(html.includes('fitMagnetScene(w,h,sources,probe,22)'));\n  assert.ok(html.includes('position:sticky;bottom:6px'));\n});\n";
   await write("test/magnetic-field.test.js", tests);
 }
