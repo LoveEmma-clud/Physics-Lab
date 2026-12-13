@@ -35,6 +35,7 @@ jobs:
           test -n "$PROJECT_ZIP"
           unzip -q "$PROJECT_ZIP"
           node scripts/apply-responsive-fixes.mjs
+          node scripts/apply-viewport-fit-safety.mjs
       - name: Test and build web assets
         working-directory: physics-lab
         run: |
