@@ -129,7 +129,7 @@ test('mobile magnetic preview remains visible while experiment controls scroll',
   assert.ok(html.includes('.layout>aside{min-width:0}'));
 });
 `;
-const mobileTestPath = new URL('test/mobile-preview.test.js', root);
+const mobileTestPath = new URL('test/magnetic-field.test.js', root);
 let mobileTests = await readFile(mobileTestPath, 'utf8');
 if (!mobileTests.includes('mobile magnetic preview remains visible while experiment controls scroll')) {
   mobileTests += mobilePreviewRegression;
