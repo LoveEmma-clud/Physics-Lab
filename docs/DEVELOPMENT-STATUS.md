@@ -42,3 +42,11 @@ Working branch: `main`
 - Automated validation is not a substitute for testing the graph while changing parameters on a real phone; that acceptance check remains open.
 
 - Latest verified developer APK artifact `16772542984` was downloaded and inspected. Its packaged `assets/index.html` includes both `ResizeObserver` and `orientationchange` redraw hooks. APK SHA-256: `3702bfbd4045575afb0bbfe6d697c1fa59d18e8b6f4c5aa82203f360a99901f2`.
+
+## 2026-12-14 update — high-DPI canvas and stage resize handling
+
+- The field canvas now sizes its backing bitmap to the displayed CSS size multiplied by a capped device-pixel ratio (maximum 2), then resets the 2D transform before drawing. This avoids a low-resolution or incorrectly scaled backing surface on high-density phone screens.
+- A `ResizeObserver` on the field stage redraws both the fitted magnet scene and field-profile graph; orientation changes redraw both as well. The fitted draw routine retains explicit viewport center coordinates for its coordinate-grid/scene drawing.
+- Added regression coverage for DPR-backed canvas dimensions, context transform reset, stage observer, and center-coordinate preservation. Android workflow [49329669133](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/49329669133) completed successfully; 18 tests passed and the APK built successfully.
+- Artifact `16776842114` was downloaded and inspected. Its packaged `assets/index.html` contains the DPR sizing, field-stage observer, orientation redraw, and closed stylesheet. APK SHA-256: `191e515711dcbcf17073f2da25d58e44bf0af415cb532e247d5bb1f4df29ba14`.
+- Device acceptance remains open: verify both magnets stay fully visible and the graph stays on screen while changing sliders and rotating the phone.
