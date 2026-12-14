@@ -42,7 +42,7 @@ await write("index.html", html);
 
 let model = await read("src/magnetic-field.js");
 if (!model.includes("export function fitMagnetScene")) {
-  model += "\n/** Fit all magnet bodies and the probe into a responsive canvas viewport. */\nexport function fitMagnetScene(width, height, sources, probe = { x: 0, y: 0 }, padding = 22) {\n  const radius = 105;\n  const minX = Math.min(probe.x, ...sources.map(source => source.x - radius));\n  const maxX = Math.max(probe.x, ...sources.map(source => source.x + radius));\n  const minY = Math.min(probe.y, ...sources.map(source => source.y - radius));\n  const maxY = Math.max(probe.y, ...sources.map(source => source.y + radius));\n  const spanX = Math.max(1, maxX - minX);\n  const spanY = Math.max(1, maxY - minY);\n  const availableWidth = Math.max(1, width - padding * 2);\n  const availableHeight = Math.max(1, height - padding * 2);\n  const scale = Math.min(1, availableWidth / spanX, availableHeight / spanY);\n  return { scale, centerX: (minX + maxX) / 2, centerY: (minY + maxY) / 2 };\n}\n";
+  model += "\n/** Fit all magnet bodies and the probe into a responsive canvas viewport. */\nexport function fitMagnetScene(width, height, sources, probe = { x: 0, y: 0 }, padding = 22) {\n  const radius = 105;\n  const safeWidth = Number.isFinite(width) ? Math.max(1, width) : 1;\n  const safeHeight = Number.isFinite(height) ? Math.max(1, height) : 1;\n  const safePadding = Number.isFinite(padding) ? Math.max(0, padding) : 0;\n  const safeProbe = {\n    x: Number.isFinite(probe?.x) ? probe.x : 0,\n    y: Number.isFinite(probe?.y) ? probe.y : 0,\n  };\n  const safeSources = (Array.isArray(sources) ? sources : []).filter(source =>\n    Number.isFinite(source?.x) && Number.isFinite(source?.y)\n  );\n  const minX = Math.min(safeProbe.x, ...safeSources.map(source => source.x - radius));\n  const maxX = Math.max(safeProbe.x, ...safeSources.map(source => source.x + radius));\n  const minY = Math.min(safeProbe.y, ...safeSources.map(source => source.y - radius));\n  const maxY = Math.max(safeProbe.y, ...safeSources.map(source => source.y + radius));\n  const spanX = Math.max(1, maxX - minX);\n  const spanY = Math.max(1, maxY - minY);\n  const availableWidth = Math.max(1, safeWidth - safePadding * 2);\n  const availableHeight = Math.max(1, safeHeight - safePadding * 2);\n  const scale = Math.min(1, availableWidth / spanX, availableHeight / spanY);\n  return { scale, centerX: (minX + maxX) / 2, centerY: (minY + maxY) / 2 };\n}\n";
 }
 await write("src/magnetic-field.js", model);
 
@@ -58,5 +58,23 @@ let responsiveTests = await read("test/magnetic-field.test.js");
 if (!responsiveTests.includes("scene fit preserves every magnet and probe boundary across viewport sizes")) {
   responsiveTests += `\ntest('scene fit preserves every magnet and probe boundary across viewport sizes', () => {\n  const cases = [\n    { width: 320, height: 280, probe: { x: -180, y: 90 } },\n    { width: 240, height: 420, probe: { x: 420, y: -130 } },\n    { width: 720, height: 300, probe: { x: 0, y: 240 } },\n    { width: 96, height: 180, probe: { x: 900, y: -600 } },\n  ];\n  const sources = [{ x: -140, y: -30 }, { x: 140, y: 30 }];\n  for (const viewport of cases) {\n    const padding = 18;\n    const fit = fitMagnetScene(viewport.width, viewport.height, sources, viewport.probe, padding);\n    const screenX = x => (x - fit.centerX) * fit.scale + viewport.width / 2;\n    const screenY = y => (y - fit.centerY) * fit.scale + viewport.height / 2;\n    assert.ok(Number.isFinite(fit.scale) && fit.scale > 0 && fit.scale <= 1);\n    for (const source of sources) {\n      assert.ok(screenX(source.x - 105) >= padding - 1e-6);\n      assert.ok(screenX(source.x + 105) <= viewport.width - padding + 1e-6);\n      assert.ok(screenY(source.y - 105) >= padding - 1e-6);\n      assert.ok(screenY(source.y + 105) <= viewport.height - padding + 1e-6);\n    }\n    assert.ok(screenX(viewport.probe.x) >= padding - 1e-6);\n    assert.ok(screenX(viewport.probe.x) <= viewport.width - padding + 1e-6);\n    assert.ok(screenY(viewport.probe.y) >= padding - 1e-6);\n    assert.ok(screenY(viewport.probe.y) <= viewport.height - padding + 1e-6);\n  }\n});\n`;
   await write("test/magnetic-field.test.js", responsiveTests);
+}
+
+const finalTests = await read("test/magnetic-field.test.js");
+if (!finalTests.includes("scene fit sanitizes invalid viewport and probe values")) {
+  await write("test/magnetic-field.test.js", finalTests + `
+test('scene fit sanitizes invalid viewport and probe values', () => {
+  const fit = fitMagnetScene(Number.NaN, -10, [{ x: Number.NaN, y: 2 }, { x: 120, y: 0 }], { x: Number.POSITIVE_INFINITY, y: undefined }, -8);
+  assert.ok(Number.isFinite(fit.scale) && fit.scale > 0 && fit.scale <= 1);
+  assert.ok(Number.isFinite(fit.centerX) && Number.isFinite(fit.centerY));
+});
+
+test('scene fit handles an empty source list without producing non-finite geometry', () => {
+  const fit = fitMagnetScene(320, 240, [], { x: 40, y: -20 }, 18);
+  assert.equal(fit.scale, 1);
+  assert.equal(fit.centerX, 40);
+  assert.equal(fit.centerY, -20);
+});
+`);
 }
 console.log("Applied responsive dual-magnet viewport and live field-profile graph.");
