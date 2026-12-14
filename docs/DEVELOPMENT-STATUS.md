@@ -32,3 +32,11 @@ Working branch: `main`
 - Commit: `ca7b7fc46c457a8d2bca4b8c0849c34a5b4a702f`; Android workflow [49323282622](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/49323282622) completed successfully.
 - New artifact `16771997858` (`Physics-Lab-Android-Test-APK`, 1,136,376 bytes) was downloaded. Its APK archive was inspected: `assets/index.html` contains `</style>` before `<body>`. APK SHA-256: `8eab70cdf4c97e7d00344c83307911773d3ec9937dd2a4f60e1e3b94663f12bd`.
 - This confirms the packaging-level HTML regression is fixed; physical Android launch and interactive magnet/graph acceptance still require device testing.
+
+## 2026-12-14 update — graph follows viewport changes
+
+- Added a `ResizeObserver` on the magnetic field-profile chart container and an orientation-change redraw hook. The chart now recalculates its canvas backing resolution and redraws when the available panel width changes, not only when experiment sliders move.
+- Existing slider handlers continue to redraw the field profile immediately as strength, magnet position/angle, probe position, and field-line settings change.
+- Regression coverage is injected into the Android source package to require both resize hooks.
+- Commits: `ea8f454104e5ff64f9fc4ef5b080d2954ee5eb62` (resize redraw), `c7af91a1956270af30c6e7d1cb926b88c7a5975a` (regression test). GitHub Actions run [49324310317](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/49324310317) completed successfully.
+- Automated validation is not a substitute for testing the graph while changing parameters on a real phone; that acceptance check remains open.
