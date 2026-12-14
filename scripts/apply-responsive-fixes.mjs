@@ -23,7 +23,7 @@ html = replaceOnce(html, 'import { superposedDipoleField } from "./src/magnetic-
   'import { superposedDipoleField, fitMagnetScene } from "./src/magnetic-field.js";', "module import");
 html = replaceOnce(html,
   "function draw(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;ctx.clearRect(0,0,w,h);const cx=w/2,cy=h/2,view=$('view').value,sources=sourceList();ctx.save();ctx.translate(cx,cy);",
-  "function draw(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;const d=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);const view=$('view').value,sources=sourceList(),probe={x:+$('probeX').value,y:+$('probeY').value},fit=fitMagnetScene(w,h,sources,probe,22);ctx.save();ctx.translate(w/2-fit.centerX*fit.scale,h/2-fit.centerY*fit.scale);ctx.scale(fit.scale,fit.scale);",
+  "function draw(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;const d=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);const cx=w/2,cy=h/2,view=$('view').value,sources=sourceList(),probe={x:+$('probeX').value,y:+$('probeY').value},fit=fitMagnetScene(w,h,sources,probe,22);ctx.save();ctx.translate(w/2-fit.centerX*fit.scale,h/2-fit.centerY*fit.scale);ctx.scale(fit.scale,fit.scale);",
   "fit-to-canvas transform");
 const chartStart = html.indexOf("function drawSamplesChart(){");
 const chartEnd = html.indexOf("\nfunction renderSamples(){", chartStart);
