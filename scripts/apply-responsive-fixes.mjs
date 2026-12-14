@@ -93,4 +93,15 @@ test('scene fit handles an empty source list without producing non-finite geomet
 });
 `);
 }
+const viewportGraphTest = `
+test('live magnetic graph redraws after viewport resizing', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes("new ResizeObserver(()=>drawSamplesChart())"));
+  assert.ok(html.includes("orientationchange"));
+});
+`;
+if (!finalTests.includes("live magnetic graph redraws after viewport resizing")) {
+  await write("test/magnetic-field.test.js", finalTests + viewportGraphTest);
+}
 console.log("Applied responsive dual-magnet viewport and live field-profile graph.");
