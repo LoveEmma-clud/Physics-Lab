@@ -24,3 +24,11 @@ Working branch: `main`
 3. Check the straight conductor, solenoid, induction, and Lorentz-force experiments against textbook learning objectives.
 4. Keep the experiment controls simple for high-school students, with advanced parameters hidden unless needed.
 5. Do not claim final acceptance until real-device interaction, accessibility, and regression checks are complete.
+
+## 2026-12-14 update — Android blank-screen regression fixed
+
+- Root cause confirmed in the previously delivered APK: the generated `assets/index.html` had an unclosed injected `<style>` element before `<body>`, causing the browser to parse the page body as stylesheet text and render a blank screen.
+- Fixed the Android patch script to preserve the closing `</style>` tag and added a regression assertion that the stylesheet closes before the document body.
+- Commit: `ca7b7fc46c457a8d2bca4b8c0849c34a5b4a702f`; Android workflow [49323282622](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/49323282622) completed successfully.
+- New artifact `16771997858` (`Physics-Lab-Android-Test-APK`, 1,136,376 bytes) was downloaded. Its APK archive was inspected: `assets/index.html` contains `</style>` before `<body>`. APK SHA-256: `8eab70cdf4c97e7d00344c83307911773d3ec9937dd2a4f60e1e3b94663f12bd`.
+- This confirms the packaging-level HTML regression is fixed; physical Android launch and interactive magnet/graph acceptance still require device testing.
