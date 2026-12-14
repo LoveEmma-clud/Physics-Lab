@@ -111,7 +111,8 @@ test('field canvas backing store follows device pixel ratio and redraws after st
   assert.ok(html.includes('canvas.width=Math.round(w*d)'));
   assert.ok(html.includes('canvas.height=Math.round(h*d)'));
   assert.ok(html.includes('ctx.setTransform(d,0,0,d,0,0)'));
-  assert.ok(html.includes('fieldResizeObserver.observe(canvas.parentElement)'));
+  assert.ok(html.includes('const cx=w/2,cy=h/2'));
+  assert.ok(html.includes('fieldResizeObserver.observe(canvas.parentElement'));
 });
 `;
 if (!finalTests.includes("field canvas backing store follows device pixel ratio")) {
