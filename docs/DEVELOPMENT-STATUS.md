@@ -40,3 +40,5 @@ Working branch: `main`
 - Regression coverage is injected into the Android source package to require both resize hooks.
 - Commits: `ea8f454104e5ff64f9fc4ef5b080d2954ee5eb62` (resize redraw), `c7af91a1956270af30c6e7d1cb926b88c7a5975a` (regression test). GitHub Actions run [49324310317](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/49324310317) completed successfully.
 - Automated validation is not a substitute for testing the graph while changing parameters on a real phone; that acceptance check remains open.
+
+- Latest verified developer APK artifact `16772542984` was downloaded and inspected. Its packaged `assets/index.html` includes both `ResizeObserver` and `orientationchange` redraw hooks. APK SHA-256: `3702bfbd4045575afb0bbfe6d697c1fa59d18e8b6f4c5aa82203f360a99901f2`.
