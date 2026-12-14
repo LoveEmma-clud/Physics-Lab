@@ -38,6 +38,10 @@ html = replaceOnce(html,
   "forEach(id=>$(id).addEventListener('input',()=>{update();draw()}));",
   "forEach(id=>$(id).addEventListener('input',()=>{update();draw();drawSamplesChart()}));",
   "redraw graph on input");
+html = replaceOnce(html,
+  "forEach(id=>$(id).addEventListener('input',()=>{update();draw();drawSamplesChart()}));",
+  "forEach(id=>$(id).addEventListener('input',()=>{update();draw();drawSamplesChart()}));if('ResizeObserver' in window){const chartResizeObserver=new ResizeObserver(()=>drawSamplesChart());chartResizeObserver.observe($('sampleChart').parentElement)}window.addEventListener('orientationchange',()=>requestAnimationFrame(drawSamplesChart),{passive:true});",
+  "redraw graph after viewport resize");
 await write("index.html", html);
 
 let model = await read("src/magnetic-field.js");
