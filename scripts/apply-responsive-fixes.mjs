@@ -14,7 +14,7 @@ html = replaceOnce(html,
   '@media(max-width:820px){.layout{grid-template-columns:1fr}.stage{min-height:300px}#field{height:300px}.intro{align-items:start;flex-direction:column}.status{align-self:flex-start}.measurement-panel{position:static;z-index:auto;max-height:none;overflow:visible;margin:16px 0 28px;box-shadow:none}.measurement-panel .panel-head{padding:12px 14px}.measurement-panel .measurement-body{padding:12px 14px}.measurement-panel .measure-toolbar,.measurement-panel .sample-list{display:none}.measurement-panel .chart-wrap{margin:0;padding:8px}.measurement-panel .chart-wrap canvas{height:clamp(170px,28vh,240px)}.measurement-panel .chart-caption{font-size:12px}}@media(max-width:380px){main{padding-left:10px;padding-right:10px}.stage{min-height:270px}#field{height:270px}.legend{left:8px;bottom:8px;gap:7px;padding:6px 8px;font-size:10px}.panel-head{padding:12px}.controls{padding:14px}}',
   "responsive mobile layout");
 html = replaceOnce(html, "</style>",
-  "button,select,input[type=number],input[type=text]{min-height:44px}input[type=range]{width:100%;min-height:32px;touch-action:pan-y;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}.controls label{line-height:1.45}",
+  "button,select,input[type=number],input[type=text]{min-height:44px}input[type=range]{width:100%;min-height:32px;touch-action:pan-y;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}.controls label{line-height:1.45}</style>",
   "simple touch-friendly controls");
 html = replaceOnce(html, 'aria-label="探针相对磁场大小变化图"></canvas><div class="chart-caption">相对磁场大小（示意值） · 横轴为记录顺序',
   'aria-label="探针所在高度的实时磁场强度分布图"></canvas><div class="chart-caption">当前探针高度的磁场强度剖面 · 标记为探针位置（相对值）',
@@ -61,6 +61,18 @@ if (!responsiveTests.includes("scene fit preserves every magnet and probe bounda
 }
 
 const finalTests = await read("test/magnetic-field.test.js");
+if (!finalTests.includes("HTML stylesheet closes before the document body")) {
+  await write("test/magnetic-field.test.js", finalTests + `
+test('HTML stylesheet closes before the document body', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const styleEnd = html.indexOf('</style>');
+  const bodyStart = html.indexOf('<body>');
+  assert.ok(styleEnd >= 0, 'missing closing style tag');
+  assert.ok(bodyStart > styleEnd, 'body must not be swallowed by the style element');
+});
+`);
+}
 if (!finalTests.includes("scene fit sanitizes invalid viewport and probe values")) {
   await write("test/magnetic-field.test.js", finalTests + `
 test('scene fit sanitizes invalid viewport and probe values', () => {
