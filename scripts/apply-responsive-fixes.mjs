@@ -11,7 +11,7 @@ const replaceOnce = (source, before, after, label) => {
 let html = await read("index.html");
 html = replaceOnce(html,
   '@media(max-width:820px){.layout{grid-template-columns:1fr}.stage{min-height:340px}canvas{height:340px}.intro{align-items:start;flex-direction:column}.status{align-self:flex-start}}',
-  '@media(max-width:820px){.layout{grid-template-columns:1fr}.stage{min-height:300px}#field{height:300px}.intro{align-items:start;flex-direction:column}.status{align-self:flex-start}.measurement-panel{position:static;z-index:auto;max-height:none;overflow:visible;margin:16px 0 28px;box-shadow:none}.measurement-panel .panel-head{padding:12px 14px}.measurement-panel .measurement-body{padding:12px 14px}.measurement-panel .measure-toolbar,.measurement-panel .sample-list{display:none}.measurement-panel .chart-wrap{margin:0;padding:8px}.measurement-panel .chart-wrap canvas{height:clamp(170px,28vh,240px)}.measurement-panel .chart-caption{font-size:12px}}@media(max-width:380px){main{padding-left:10px;padding-right:10px}.stage{min-height:270px}#field{height:270px}.legend{left:8px;bottom:8px;gap:7px;padding:6px 8px;font-size:10px}.panel-head{padding:12px}.controls{padding:14px}}',
+  '@media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr);align-items:start}.layout>section.panel:first-child{position:sticky;top:calc(env(safe-area-inset-top) + 76px);z-index:4;height:292px;min-height:0;overflow:hidden;box-shadow:0 12px 32px #0009}.layout>section.panel:first-child .panel-head{height:52px;min-height:52px;padding:10px 14px}.layout>section.panel:first-child .panel-head strong{font-size:12px}.layout>section.panel:first-child .hint{font-size:10px}.layout>section.panel:first-child .stage{height:239px;min-height:239px}.layout>section.panel:first-child canvas{height:239px}.layout>aside{min-width:0}.legend{left:10px;bottom:7px;gap:8px;padding:6px 8px;font-size:10px}.measurement-panel{position:static;z-index:auto;max-height:none;overflow:visible;margin:16px 0 28px;box-shadow:none}.measurement-panel .panel-head{padding:12px 14px}.measurement-panel .measurement-body{padding:12px 14px}.measurement-panel .measure-toolbar,.measurement-panel .sample-list{display:none}.measurement-panel .chart-wrap{margin:0;padding:8px}.measurement-panel .chart-wrap canvas{height:clamp(170px,28vh,240px)}.measurement-panel .chart-caption{font-size:12px}.intro{align-items:start;flex-direction:column}.status{align-self:flex-start}}@media(max-width:380px){main{padding-left:10px;padding-right:10px}.stage{min-height:270px}#field{height:270px}.legend{left:8px;bottom:8px;gap:7px;padding:6px 8px;font-size:10px}.panel-head{padding:12px}.controls{padding:14px}}',
   "responsive mobile layout");
 html = replaceOnce(html, "</style>",
   "button,select,input[type=number],input[type=text]{min-height:44px}input[type=range]{width:100%;min-height:32px;touch-action:pan-y;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}.controls label{line-height:1.45}</style>",
@@ -118,4 +118,22 @@ test('field canvas backing store follows device pixel ratio and redraws after st
 if (!finalTests.includes("field canvas backing store follows device pixel ratio")) {
   await write("test/magnetic-field.test.js", finalTests + canvasDpiTest);
 }
+const mobilePreviewRegression = `
+test('mobile magnetic preview remains visible while experiment controls scroll', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('position:sticky;top:calc(env(safe-area-inset-top) + 76px)'));
+  assert.ok(html.includes('height:292px;min-height:0;overflow:hidden'));
+  assert.ok(html.includes('.layout>section.panel:first-child .stage{height:239px;min-height:239px}'));
+  assert.ok(html.includes('.layout>section.panel:first-child canvas{height:239px}'));
+  assert.ok(html.includes('.layout>aside{min-width:0}'));
+});
+`;
+const mobileTestPath = new URL('test/mobile-preview.test.js', root);
+let mobileTests = await readFile(mobileTestPath, 'utf8');
+if (!mobileTests.includes('mobile magnetic preview remains visible while experiment controls scroll')) {
+  mobileTests += mobilePreviewRegression;
+  await writeFile(mobileTestPath, mobileTests);
+}
+
 console.log("Applied responsive dual-magnet viewport and live field-profile graph.");
