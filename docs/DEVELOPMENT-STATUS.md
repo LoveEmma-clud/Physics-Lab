@@ -14,7 +14,7 @@ Working branch: `main`
 - Hardened `fitMagnetScene` so invalid viewport dimensions, non-finite probe coordinates, malformed source entries, and negative padding cannot propagate NaN/Infinity into the canvas transform.
 - Added regression tests for invalid geometry and empty source lists.
 - Existing responsive viewport tests continue to cover portrait, landscape, and narrow-screen boundaries.
-- GitHub Actions run [49320805917](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/49320805917) is validating the patch, web build, and Android debug APK.
+- GitHub Actions run [49320805917](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/49320805917) completed successfully: all 18 tests passed, the web build succeeded, and the Android debug APK was uploaded.
 - This is source-level automated validation only; physical Android device checks for magnet clipping and graph visibility are still outstanding.
 
 ## Next acceptance checks
