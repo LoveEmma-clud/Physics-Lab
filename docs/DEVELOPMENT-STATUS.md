@@ -66,3 +66,13 @@ Working branch: `main`
 - Artifact `16895302415` was downloaded. The APK's packaged `assets/index.html` was extracted and inspected: `</style>` occurs before `<body>`; the mobile magnet-fit transform, chart redraw function, field/chart ResizeObservers, and orientation redraw hook are present.
 - APK SHA-256: `e54c51d660d30820e62f4eabca75840e89bba1b06e2bcd04a665d7cedecfcaf5`.
 - This verifies the packaged HTML structure and build artifact, not actual launch on the user's phone. Device acceptance remains open for black-screen-free startup, complete magnet visibility, and graph persistence while changing parameters.
+
+
+## 2026-12-16 update — keep the live preview clear of the sticky app header
+
+- The fixed mobile magnet preview previously used a 76px sticky offset. On taller app headers this could slide the preview underneath the header while the user scrolls the experiment controls.
+- Updated `scripts/apply-responsive-fixes.mjs` to use a safe-area-aware responsive offset: `clamp(112px, 23vh, 184px)`. This reserves room for the app header on phone-sized viewports while keeping the preview pinned during parameter scrolling.
+- Commit: `3f188806c014d9a02a4e4d32b7f164f5931daf19`.
+- Android workflow [49670105461](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/49670105461) completed successfully: patch application, automated tests, Web build, Android debug APK build, and artifact upload all succeeded.
+- Artifact `16940232648` was downloaded. Packaged `assets/index.html` was inspected and contains the responsive sticky offset. APK SHA-256: `bbc8f214d5973373e032109aac40de58dc1100e45ce4711d29ff23f2d9eaafe6`.
+- Automated packaging verification is complete; physical phone validation of header overlap, magnet visibility, and live graph while dragging sliders remains outstanding.
