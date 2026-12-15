@@ -50,3 +50,11 @@ Working branch: `main`
 - Added regression coverage for DPR-backed canvas dimensions, context transform reset, stage observer, and center-coordinate preservation. Android workflow [49329669133](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/49329669133) completed successfully; 17 tests passed and the APK built successfully.
 - Artifact `16776842114` was downloaded and inspected. Its packaged `assets/index.html` contains the DPR sizing, field-stage observer, orientation redraw, and closed stylesheet. APK SHA-256: `191e515711dcbcf17073f2da25d58e44bf0af415cb532e247d5bb1f4df29ba14`.
 - Device acceptance remains open: verify both magnets stay fully visible and the graph stays on screen while changing sliders and rotating the phone.
+
+
+## 2026-12-15 update — prevent Android WebView blank-screen regression
+
+- The user's latest device screenshot showed the full app content area black. Inspection of the exact delivered APK confirmed assets/index.html had no closing </style> before </head>; the browser therefore consumed the document body as CSS and rendered no experiment UI.
+- Added a final HTML-boundary normalization and hard validation to scripts/apply-responsive-fixes.mjs. The build now repairs a missing stylesheet terminator and fails immediately if </style> is absent or appears after <body>.
+- This is a regression against the earlier packaging fix, so the previously delivered APK must be treated as invalid. A fresh Android build is required; do not install or accept the old APK.
+- Fix commit: 217dc243ed00148d90e512f33f7d7b8bd895882f. CI and a fresh APK inspection are pending.
