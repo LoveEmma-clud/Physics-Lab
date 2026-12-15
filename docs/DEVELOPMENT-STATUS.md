@@ -57,4 +57,12 @@ Working branch: `main`
 - The user's latest device screenshot showed the full app content area black. Inspection of the exact delivered APK confirmed assets/index.html had no closing </style> before </head>; the browser therefore consumed the document body as CSS and rendered no experiment UI.
 - Added a final HTML-boundary normalization and hard validation to scripts/apply-responsive-fixes.mjs. The build now repairs a missing stylesheet terminator and fails immediately if </style> is absent or appears after <body>.
 - This is a regression against the earlier packaging fix, so the previously delivered APK must be treated as invalid. A fresh Android build is required; do not install or accept the old APK.
-- Fix commit: 217dc243ed00148d90e512f33f7d7b8bd895882f. CI and a fresh APK inspection are pending.
+- Fix commit: 217dc243ed00148d90e512f33f7d7b8bd895882f.
+
+
+## 2026-12-15 update — rebuilt APK verified after blank-screen fix
+
+- Android workflow [49570071713](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/49570071713) completed successfully on `main` at fix commit `217dc243ed00148d90e512f33f7d7b8bd895882f`; all 18 tests passed and the debug APK was built.
+- Artifact `16895302415` was downloaded. The APK's packaged `assets/index.html` was extracted and inspected: `</style>` occurs before `<body>`; the mobile magnet-fit transform, chart redraw function, field/chart ResizeObservers, and orientation redraw hook are present.
+- APK SHA-256: `e54c51d660d30820e62f4eabca75840e89bba1b06e2bcd04a665d7cedecfcaf5`.
+- This verifies the packaged HTML structure and build artifact, not actual launch on the user's phone. Device acceptance remains open for black-screen-free startup, complete magnet visibility, and graph persistence while changing parameters.
