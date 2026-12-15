@@ -42,6 +42,20 @@ html = replaceOnce(html,
   "forEach(id=>$(id).addEventListener('input',()=>{update();draw();drawSamplesChart()}));",
   "forEach(id=>$(id).addEventListener('input',()=>{update();draw();drawSamplesChart()}));if('ResizeObserver' in window){const chartResizeObserver=new ResizeObserver(()=>drawSamplesChart());chartResizeObserver.observe($('sampleChart').parentElement);const fieldResizeObserver=new ResizeObserver(()=>{draw();drawSamplesChart()});fieldResizeObserver.observe(canvas.parentElement)}window.addEventListener('orientationchange',()=>requestAnimationFrame(()=>{draw();drawSamplesChart()}),{passive:true});",
   "redraw graph after viewport resize");
+// Normalize the document boundary after all injected CSS patches. Some upstream
+// preview ZIP revisions omit the stylesheet terminator; without this guard the
+// browser treats the entire body as CSS and Android WebView displays a blank page.
+const headEnd = html.indexOf("</head>");
+const styleEnd = html.indexOf("</style>");
+if (headEnd < 0) throw new Error("Invalid HTML: missing </head>");
+if (styleEnd < 0 || styleEnd > headEnd) {
+  html = html.replace("</head>", "</style></head>");
+}
+const verifiedStyleEnd = html.indexOf("</style>");
+const bodyStart = html.indexOf("<body>");
+if (verifiedStyleEnd < 0 || bodyStart < 0 || verifiedStyleEnd > bodyStart) {
+  throw new Error("Invalid HTML: stylesheet must close before <body>");
+}
 await write("index.html", html);
 
 let model = await read("src/magnetic-field.js");
