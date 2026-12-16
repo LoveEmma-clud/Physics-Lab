@@ -17,6 +17,14 @@ Working branch: `main`
 - GitHub Actions run [49320805917](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/49320805917) completed successfully: all 18 tests passed, the web build succeeded, and the Android debug APK was uploaded.
 - This is source-level automated validation only; physical Android device checks for magnet clipping and graph visibility are still outstanding.
 
+## 2026-12-16 update — complete multi-topic experiment scope recorded
+
+- Added docs/EXPERIMENT-CATALOG.md as the product-wide scope: mechanics, electricity/circuits, magnetism/electromagnetism, optics, and thermal physics.
+- The catalogue explicitly distinguishes planned scope from implemented work. The current delivered prototype remains focused on magnetism; straight-wire, solenoid, induction, Lorentz-force, mechanics, circuits, optics, and thermal experiments are not yet accepted as implemented.
+- Delivery order is now: stabilise magnetism and Android packaging; add a shared experiment catalogue/navigation shell; then build mechanics, electricity/circuits, the remaining electromagnetism experiments, optics, and thermal physics.
+- This is a scope/documentation commit, not a new experiment implementation or APK. The Android workflow currently unpacks a root-level Physics-Lab-Android-Test-Project ZIP and patches the embedded physics-lab project. New experiment implementation must be made against that source package and wired into the build; do not mistake this catalogue for working modules.
+- Scope commit: f27bf4505bb1e9456cc99be2308e7aebd296b9dc.
+
 ## Next acceptance checks
 
 1. Confirm both magnet bodies and the probe stay visible on a narrow portrait phone.
