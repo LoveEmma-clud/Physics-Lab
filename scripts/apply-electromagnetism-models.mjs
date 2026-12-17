@@ -16,7 +16,7 @@ export function straightWireField(x, y, currentAmpere = 1, permeability = 4 * Ma
 
 /** Finite thin-solenoid field on its central axis only; not an off-axis 3D solution. */
 export function finiteSolenoidAxisField(xMeters, radiusMeters, lengthMeters, turnsPerMeter, currentAmpere, permeability = 4 * Math.PI * 1e-7) {
-  if (!(radiusMeters > 0) || !(lengthMeters > 0) || !(turnsPerMeter >= 0) || !Number.isFinite(currentAmpere) || !Number.isFinite(xMeters)) {
+  if (!(radiusMeters > 0) || !(lengthMeters > 0) || !(turnsPerMeter >= 0) || ![xMeters, radiusMeters, lengthMeters, turnsPerMeter, currentAmpere, permeability].every(Number.isFinite)) {
     throw new RangeError("Invalid solenoid geometry or current");
   }
   const left = (lengthMeters / 2 + xMeters) / Math.hypot(radiusMeters, lengthMeters / 2 + xMeters);
@@ -51,7 +51,7 @@ test("finite solenoid axial field is symmetric and below the infinite-solenoid l
 
 test("finite solenoid rejects invalid dimensions", async () => {
   const { finiteSolenoidAxisField } = await import("../src/magnetic-field.js");
-  assert.throws(() => finiteSolenoidAxisField(0, 0, 1, 100, 1), RangeError);
+  assert.throws(() => finiteSolenoidAxisField(0, 0, 1, 100, 1), RangeError);\n  assert.throws(() => finiteSolenoidAxisField(0, 0.02, 1, Number.POSITIVE_INFINITY, 1), RangeError);
 });
 `;
   await writeFile(testPath, tests);
