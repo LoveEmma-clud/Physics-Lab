@@ -84,3 +84,11 @@ Working branch: `main`
 - Android workflow [49670105461](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/49670105461) completed successfully: patch application, automated tests, Web build, Android debug APK build, and artifact upload all succeeded.
 - Artifact `16940232648` was downloaded. Packaged `assets/index.html` was inspected and contains the responsive sticky offset. APK SHA-256: `bbc8f214d5973373e032109aac40de58dc1100e45ce4711d29ff23f2d9eaafe6`.
 - Automated packaging verification is complete; physical phone validation of header overlap, magnet visibility, and live graph while dragging sliders remains outstanding.
+
+
+## 2026-12-18 electromagnetic model API
+
+- Added an ideal infinite straight-wire magnetic-field function with signed current and right-hand-rule direction; inputs use SI metres/amperes and permeability H/m, output tesla. A finite core softens the ideal singularity.
+- Added the finite-solenoid central-axis field formula with explicit SI inputs. It is axial-only and is not an off-axis 3D or finite-element solution.
+- The Android build workflow applies the source patch after unpacking the original source archive, then runs regression tests and packages the updated module into Web and Android assets.
+- Regression coverage checks current reversal, solenoid symmetry, finite-solenoid limit and invalid geometry. The new model functions are an educational API milestone; a dedicated interactive experiment screen remains future work.
