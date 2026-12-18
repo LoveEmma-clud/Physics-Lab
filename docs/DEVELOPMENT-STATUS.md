@@ -84,3 +84,14 @@ Working branch: `main`
 - Android workflow [49670105461](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/49670105461) completed successfully: patch application, automated tests, Web build, Android debug APK build, and artifact upload all succeeded.
 - Artifact `16940232648` was downloaded. Packaged `assets/index.html` was inspected and contains the responsive sticky offset. APK SHA-256: `bbc8f214d5973373e032109aac40de58dc1100e45ce4711d29ff23f2d9eaafe6`.
 - Automated packaging verification is complete; physical phone validation of header overlap, magnet visibility, and live graph while dragging sliders remains outstanding.
+
+
+## 2026-12-18 — restore electromagnetism models to reproducible Android build
+
+- Created isolated branch `feature/electromagnetism-model-build-fix` from `main`; no default-branch changes were made.
+- The Android workflow had stopped invoking `scripts/apply-electromagnetism-models.mjs`, so the straight-wire and finite-solenoid model patch was not included in the packaged source. Restored that patch step.
+- Fixed the patch generator's escaped-newline defect in the generated test source, which otherwise emitted a literal backslash-n and could make the test file unparsable.
+- Hardened the straight-wire model against non-finite coordinates/current/permeability and non-positive permeability/core radius. Solenoid validation now also rejects non-finite permeability.
+- Regression tests are generated for current reversal/right-hand rule, finite-solenoid symmetry/limit, and invalid parameters.
+- Commits: `e95712f08107650aa5e2ae5c45d9cb55f9a987d5`, `bae90bbc762bebcbce323cb0d09b173dcfb53930`, `fad3486afe3219560f9afc196b4dea346111ed76`.
+- GitHub Actions must validate patch execution, test count, Web build, and APK packaging before this change is accepted. No Android APK from this branch is claimed yet; physical-device validation remains outstanding.
