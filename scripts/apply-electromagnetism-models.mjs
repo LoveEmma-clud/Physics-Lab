@@ -9,14 +9,14 @@ if (!model.includes("export function straightWireField")) model += `
  * Positive current is out of the screen (+z). A finite core softens r=0.
  */
 export function straightWireField(x, y, currentAmpere = 1, permeability = 4 * Math.PI * 1e-7, coreRadiusMeters = 1e-3) {
-  const r2 = x * x + y * y + coreRadiusMeters * coreRadiusMeters;
+  if (![x, y, currentAmpere, permeability, coreRadiusMeters].every(Number.isFinite) || permeability <= 0 || coreRadiusMeters <= 0) {\n    throw new RangeError("Wire coordinates/current/permeability/core radius must be finite; permeability and core radius must be positive");\n  }\n  const r2 = x * x + y * y + coreRadiusMeters * coreRadiusMeters;
   const factor = permeability * currentAmpere / (2 * Math.PI * r2);
   return { x: -y * factor, y: x * factor };
 }
 
 /** Finite thin-solenoid field on its central axis only; not an off-axis 3D solution. */
 export function finiteSolenoidAxisField(xMeters, radiusMeters, lengthMeters, turnsPerMeter, currentAmpere, permeability = 4 * Math.PI * 1e-7) {
-  if (!(radiusMeters > 0) || !(lengthMeters > 0) || !(turnsPerMeter >= 0) || ![xMeters, radiusMeters, lengthMeters, turnsPerMeter, currentAmpere, permeability].every(Number.isFinite)) {
+  if (![xMeters, radiusMeters, lengthMeters, turnsPerMeter, currentAmpere, permeability].every(Number.isFinite) || !(radiusMeters > 0) || !(lengthMeters > 0) || !(turnsPerMeter >= 0) || !(permeability > 0)) {
     throw new RangeError("Invalid solenoid geometry or current");
   }
   const left = (lengthMeters / 2 + xMeters) / Math.hypot(radiusMeters, lengthMeters / 2 + xMeters);
