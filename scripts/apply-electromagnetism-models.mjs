@@ -9,7 +9,10 @@ if (!model.includes("export function straightWireField")) model += `
  * Positive current is out of the screen (+z). A finite core softens r=0.
  */
 export function straightWireField(x, y, currentAmpere = 1, permeability = 4 * Math.PI * 1e-7, coreRadiusMeters = 1e-3) {
-  if (![x, y, currentAmpere, permeability, coreRadiusMeters].every(Number.isFinite) || permeability <= 0 || coreRadiusMeters <= 0) {\n    throw new RangeError("Wire coordinates/current/permeability/core radius must be finite; permeability and core radius must be positive");\n  }\n  const r2 = x * x + y * y + coreRadiusMeters * coreRadiusMeters;
+  if (![x, y, currentAmpere, permeability, coreRadiusMeters].every(Number.isFinite) || permeability <= 0 || coreRadiusMeters <= 0) {
+    throw new RangeError("Wire coordinates/current/permeability/core radius must be finite; permeability and core radius must be positive");
+  }
+  const r2 = x * x + y * y + coreRadiusMeters * coreRadiusMeters;
   const factor = permeability * currentAmpere / (2 * Math.PI * r2);
   return { x: -y * factor, y: x * factor };
 }
@@ -51,7 +54,8 @@ test("finite solenoid axial field is symmetric and below the infinite-solenoid l
 
 test("finite solenoid rejects invalid dimensions", async () => {
   const { finiteSolenoidAxisField } = await import("../src/magnetic-field.js");
-  assert.throws(() => finiteSolenoidAxisField(0, 0, 1, 100, 1), RangeError);\n  assert.throws(() => finiteSolenoidAxisField(0, 0.02, 1, Number.POSITIVE_INFINITY, 1), RangeError);
+  assert.throws(() => finiteSolenoidAxisField(0, 0, 1, 100, 1), RangeError);
+  assert.throws(() => finiteSolenoidAxisField(0, 0.02, 1, Number.POSITIVE_INFINITY, 1), RangeError);
 });
 `;
   await writeFile(testPath, tests);
