@@ -12,9 +12,11 @@ export function straightWireField(x, y, currentAmpere = 1, permeability = 4 * Ma
   if (![x, y, currentAmpere, permeability, coreRadiusMeters].every(Number.isFinite) || permeability <= 0 || coreRadiusMeters <= 0) {
     throw new RangeError("Wire coordinates/current/permeability/core radius must be finite; permeability and core radius must be positive");
   }
-  const r2 = x * x + y * y + coreRadiusMeters * coreRadiusMeters;
-  const factor = permeability * currentAmpere / (2 * Math.PI * r2);
-  return { x: -y * factor, y: x * factor };
+  const radius = Math.hypot(x, y, coreRadiusMeters);
+  const magnitude = (permeability / (2 * Math.PI)) * (currentAmpere / radius);
+  const result = { x: (-y / radius) * magnitude, y: (x / radius) * magnitude };
+  if (![result.x, result.y].every(Number.isFinite)) throw new RangeError("Wire field exceeds numeric range");
+  return result;
 }
 
 /** Finite thin-solenoid field on its central axis only; not an off-axis 3D solution. */
@@ -22,9 +24,18 @@ export function finiteSolenoidAxisField(xMeters, radiusMeters, lengthMeters, tur
   if (![xMeters, radiusMeters, lengthMeters, turnsPerMeter, currentAmpere, permeability].every(Number.isFinite) || !(radiusMeters > 0) || !(lengthMeters > 0) || !(turnsPerMeter >= 0) || !(permeability > 0)) {
     throw new RangeError("Invalid solenoid geometry or current");
   }
-  const left = (lengthMeters / 2 + xMeters) / Math.hypot(radiusMeters, lengthMeters / 2 + xMeters);
-  const right = (lengthMeters / 2 - xMeters) / Math.hypot(radiusMeters, lengthMeters / 2 - xMeters);
-  return permeability * turnsPerMeter * currentAmpere * (left + right) / 2;
+  // Normalize geometry before addition so extreme finite coordinates cannot overflow.
+  const scale = Math.max(radiusMeters, lengthMeters / 2, Math.abs(xMeters));
+  const radius = radiusMeters / scale;
+  const halfLength = (lengthMeters / 2) / scale;
+  const x = xMeters / scale;
+  const leftDistance = halfLength + x;
+  const rightDistance = halfLength - x;
+  const left = leftDistance / Math.hypot(radius, leftDistance);
+  const right = rightDistance / Math.hypot(radius, rightDistance);
+  const field = (permeability * turnsPerMeter * currentAmpere) * ((left + right) / 2);
+  if (!Number.isFinite(field)) throw new RangeError("Solenoid field exceeds numeric range");
+  return field;
 }
 `;
 await writeFile(modelPath, model);
@@ -50,6 +61,14 @@ test("finite solenoid axial field is symmetric and below the infinite-solenoid l
   const right = finiteSolenoidAxisField(0.2, 0.02, 1, 1000, 2);
   assert.ok(centre > 0 && centre < mu0 * 2000);
   assert.ok(Math.abs(left - right) < 1e-12);
+});
+
+test("wire and solenoid models remain finite for extreme finite geometry", async () => {
+  const { straightWireField, finiteSolenoidAxisField } = await import("../src/magnetic-field.js");
+  const wire = straightWireField(Number.MAX_VALUE, Number.MAX_VALUE, 1, 1, 1);
+  assert.ok(Number.isFinite(wire.x) && Number.isFinite(wire.y));
+  const solenoid = finiteSolenoidAxisField(Number.MAX_VALUE, 1, 2, 1, 1, 1);
+  assert.ok(Number.isFinite(solenoid));
 });
 
 test("finite solenoid rejects invalid dimensions", async () => {
