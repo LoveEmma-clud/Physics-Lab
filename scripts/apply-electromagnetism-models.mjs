@@ -51,7 +51,8 @@ test("finite solenoid axial field is symmetric and below the infinite-solenoid l
 
 test("finite solenoid rejects invalid dimensions", async () => {
   const { finiteSolenoidAxisField } = await import("../src/magnetic-field.js");
-  assert.throws(() => finiteSolenoidAxisField(0, 0, 1, 100, 1), RangeError);\n  assert.throws(() => finiteSolenoidAxisField(0, 0.02, 1, Number.POSITIVE_INFINITY, 1), RangeError);
+  assert.throws(() => finiteSolenoidAxisField(0, 0, 1, 100, 1), RangeError);
+  assert.throws(() => finiteSolenoidAxisField(0, 0.02, 1, Number.POSITIVE_INFINITY, 1), RangeError);
 });
 `;
   await writeFile(testPath, tests);
