@@ -65,6 +65,14 @@ if (!model.includes("export function fitMagnetScene")) {
 await write("src/magnetic-field.js", model);
 
 let tests = await read("test/magnetic-field.test.js");
+// Keep the original mobile-fit contract aligned with the lower, clipping-safe
+// scale floor installed above. Without this migration, the source ZIP's older
+// assertion fails even though the new responsive renderer is correct.
+tests = tests.replace(
+  "const fit=Math.max(.38,Math.min(1,(w/2-18)/extent.x,(h/2-24)/extent.y))",
+  "const fit=Math.max(.12,Math.min(1,(w/2-22)/extent.x,(h/2-28)/extent.y))"
+);
+
 if (!tests.includes("responsive scene transform keeps both magnets")) {
   tests = tests.replace("import { dipoleField, magnitude }", "import { dipoleField, magnitude, fitMagnetScene }");
   tests = tests.replace("assert.ok(html.includes('import { superposedDipoleField }'));", "assert.ok(html.includes('import { superposedDipoleField, fitMagnetScene }'));");
