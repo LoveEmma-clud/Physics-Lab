@@ -113,3 +113,13 @@ Working branch: `main`
 - Commit: `f7b13678466a956d187612d88810ff5cff4a9899` on `feature/electromagnetism-model-build-fix`.
 - Android workflow [run #35](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/50478803916) was queued/running when this entry was prepared. Test, Web build, APK build and artifact status must be confirmed from that run before acceptance.
 - No physical-device installation test was performed.
+
+
+## 2026-12-20 mobile regression follow-up
+
+- Rechecked the dedicated feature branch at the start of this run; the current branch remains `feature/electromagnetism-model-build-fix` and the earlier Android artifact is from a prior commit, not the current mobile-preview patch.
+- Updated `scripts/apply-responsive-fixes.mjs` so the original source ZIP's mobile-fit assertion is migrated from the old 0.38 scale floor to the current 0.12 floor and matching viewport padding. This prevents a stale regression assertion from failing after the clipping fix is applied.
+- Reconstructed the source project from the checked-in base ZIP plus the current mobile-preview files. The first test run exposed the stale assertion (16/17 passed); after updating the assertion to match the new renderer, `npm test` passed 17/17, `npm run build` passed, and `node --check src/magnetic-field.js` passed.
+- The responsive scene now fits both magnet extents and the probe against the viewport; the live field-profile chart redraws on parameter changes and resize. This is still automated source-level validation, not a physical-device screenshot or touch test.
+- GitHub Actions was triggered by the script update. APK artifact availability and Android installation remain pending until the workflow completes.
+- No paid service, production deployment, production database change, or secret configuration was performed.
