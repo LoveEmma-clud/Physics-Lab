@@ -103,3 +103,13 @@ Working branch: `main`
 - Artifact `17201772703` (`Physics-Lab-Android-Test-APK`, 1,137,268 bytes) was downloaded. The archive contains `app-debug.apk` (1,168,559 bytes); the APK ZIP was inspected and contains both `assets/index.html` and `assets/src/magnetic-field.js`. The packaged module contains `straightWireField` and `finiteSolenoidAxisField`.
 - APK SHA-256: `69e14ede9f48f93b20e6fbe588a5c23efd54cba9625082583abec6fa315b22a9`; artifact archive SHA-256: `fe1d8e7886da5bfbb430e507b445bf7f54b7dd983afab15d0d78cf38b3f3df86`.
 - This is automated build and package-content verification, not physical-device installation or interactive validation. The solenoid model is central-axis only; the straight-wire model is an ideal infinite-wire 2D cross-section with a finite core regularization. Neither is a complete 3D finite-element solver.
+
+
+## 2026-12-19 — numerical stability for wire and finite-solenoid models
+
+- Updated the reproducible Android patch script to use `Math.hypot` and normalized direction components for the ideal infinite straight-wire model, avoiding overflow from squaring very large finite coordinates.
+- Normalized finite-solenoid axial geometry before combining axial distances, preventing overflow in the end-angle terms for extreme finite coordinates. The model remains an on-axis thin-solenoid approximation, not an off-axis 3D solution.
+- Added a regression test for extreme finite geometry in both models. Existing tests continue to cover right-hand-rule reversal, finite-solenoid axial symmetry, and invalid dimensions.
+- Commit: `f7b13678466a956d187612d88810ff5cff4a9899` on `feature/electromagnetism-model-build-fix`.
+- Android workflow [run #35](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/50478803916) was queued/running when this entry was prepared. Test, Web build, APK build and artifact status must be confirmed from that run before acceptance.
+- No physical-device installation test was performed.
