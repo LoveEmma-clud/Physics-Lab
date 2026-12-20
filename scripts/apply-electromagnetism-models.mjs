@@ -79,4 +79,15 @@ test("finite solenoid rejects invalid dimensions", async () => {
 `;
   await writeFile(testPath, tests);
 }
+if (!tests.includes("derived electromagnetic field overflow is rejected")) {
+  tests += `
+
+test("derived electromagnetic field overflow is rejected", async () => {
+  const { straightWireField, finiteSolenoidAxisField } = await import("../src/magnetic-field.js");
+  assert.throws(() => straightWireField(0, 0, Number.MAX_VALUE, 1, 1e-3), RangeError);
+  assert.throws(() => finiteSolenoidAxisField(0, 0.02, 1, Number.MAX_VALUE, Number.MAX_VALUE, Number.MAX_VALUE), RangeError);
+});
+`;
+  await writeFile(testPath, tests);
+}
 console.log("Added straight-wire and finite-solenoid axial teaching models with regression tests.");
