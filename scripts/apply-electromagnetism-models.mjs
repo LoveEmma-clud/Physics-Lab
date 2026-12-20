@@ -90,4 +90,29 @@ test("derived electromagnetic field overflow is rejected", async () => {
 `;
   await writeFile(testPath, tests);
 }
+if (!tests.includes("wire field direction is tangent around all four quadrants")) {
+  tests += `
+
+test("wire field direction is tangent around all four quadrants", async () => {
+  const { straightWireField } = await import("../src/magnetic-field.js");
+  const top = straightWireField(0, 1, 1, 1, 0.01);
+  const right = straightWireField(1, 0, 1, 1, 0.01);
+  const bottom = straightWireField(0, -1, 1, 1, 0.01);
+  const left = straightWireField(-1, 0, 1, 1, 0.01);
+  assert.ok(top.x < 0 && Math.abs(top.y) < 1e-12);
+  assert.ok(right.y > 0 && Math.abs(right.x) < 1e-12);
+  assert.ok(bottom.x > 0 && Math.abs(bottom.y) < 1e-12);
+  assert.ok(left.y < 0 && Math.abs(left.x) < 1e-12);
+});
+
+test("solenoid axial field reverses when current direction reverses", async () => {
+  const { finiteSolenoidAxisField } = await import("../src/magnetic-field.js");
+  const forward = finiteSolenoidAxisField(0, 0.02, 1, 1000, 2);
+  const reverse = finiteSolenoidAxisField(0, 0.02, 1, 1000, -2);
+  assert.ok(forward > 0 && reverse < 0);
+  assert.ok(Math.abs(forward + reverse) < 1e-12);
+});
+`;
+  await writeFile(testPath, tests);
+}
 console.log("Added straight-wire and finite-solenoid axial teaching models with regression tests.");
