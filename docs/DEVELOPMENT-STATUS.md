@@ -1,5 +1,18 @@
 # Physics Lab development status
 
+Updated: 2026-12-22 (JST)
+
+## 2026-12-22 — straight-wire model regression coverage
+
+- Extended `scripts/apply-electromagnetism-models.mjs` with two idempotent tests for the existing ideal infinite straight-wire model: inverse-distance scaling outside its softened core and zero field at zero current.
+- Commit: `0f0a5d4c5b55a0ab3f924e1319037e9798011288` on `feature/electromagnetism-model-build-fix`.
+- GitHub Actions run [50927193275](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/50927193275) completed successfully. The source-project unpack/patch step, `npm test` + `npm run build`, Android debug APK build, and artifact upload all passed.
+- Artifact `17491257877` (`Physics-Lab-Android-Test-APK`, 1,137,474 bytes) was downloaded. The contained `app-debug.apk` is 1,168,763 bytes; its packaged `assets/src/magnetic-field.js` was inspected and contains both `straightWireField` and `finiteSolenoidAxisField`.
+- APK SHA-256: `6e08da18ab71333c31045610e84fd2d467cb55f31f3c4985a71d656bd4f5b5ae`.
+- Automated build/package verification only; no physical-device installation or interaction test was performed. The wire remains an ideal infinite-wire 2D cross-section with core softening, and the solenoid remains an on-axis approximation, not a full 3D finite-element model.
+
+# Physics Lab development status
+
 Updated: 2026-12-14 (JST)
 Working branch: `main`
 
