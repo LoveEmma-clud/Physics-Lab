@@ -115,4 +115,24 @@ test("solenoid axial field reverses when current direction reverses", async () =
 `;
   await writeFile(testPath, tests);
 }
+if (!tests.includes("wire field follows inverse-distance scaling")) {
+  tests += `
+
+test("wire field follows inverse-distance scaling outside its softened core", async () => {
+  const { straightWireField } = await import("../src/magnetic-field.js");
+  const near = straightWireField(0.1, 0, 2, 1, 0.01);
+  const far = straightWireField(0.2, 0, 2, 1, 0.01);
+  const ratio = near.y / far.y;
+  assert.ok(ratio > 1.9 && ratio < 2.1);
+});
+
+test("zero current produces a zero straight-wire field", async () => {
+  const { straightWireField } = await import("../src/magnetic-field.js");
+  const field = straightWireField(0.3, -0.4, 0, 4 * Math.PI * 1e-7, 0.001);
+  assert.equal(field.x, 0);
+  assert.equal(field.y, 0);
+});
+`;
+  await writeFile(testPath, tests);
+}
 console.log("Added straight-wire and finite-solenoid axial teaching models with regression tests.");
