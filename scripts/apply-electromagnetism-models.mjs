@@ -163,4 +163,123 @@ test("finite-solenoid far-axis field approaches inverse-cube decay", async () =>
   await writeFile(testPath, tests);
 }
 
+
+const htmlPath = new URL("index.html", root);
+let html = await readFile(htmlPath, "utf8");
+if (!html.includes('id="electromagnetismPanel"')) {
+  const panel = \`
+<section class="panel measurement-panel" id="electromagnetismPanel" aria-labelledby="electromagnetismTitle">
+  <div class="panel-head"><strong id="electromagnetismTitle">电流产生的磁场 · SI 实验</strong><span class="hint">理想模型 · 可调参数</span></div>
+  <div class="measurement-body">
+    <div class="experiments"><button class="exp active" id="emWireMode" type="button" aria-pressed="true">无限长直导线</button><button class="exp" id="emSolenoidMode" type="button" aria-pressed="false">有限长螺线管轴线</button></div>
+    <div class="controls" style="margin-top:12px">
+      <div class="control"><div class="control-top"><label for="emCurrent">电流 I</label><span class="value" id="emCurrentValue">2.0 A</span></div><input id="emCurrent" type="range" min="-10" max="10" step="0.5" value="2"></div>
+      <div id="emWireInputs">
+        <div class="control"><div class="control-top"><label for="emWireX">探针 x</label><span class="value" id="emWireXValue">0.050 m</span></div><input id="emWireX" type="range" min="-0.2" max="0.2" step="0.005" value="0.05"></div>
+        <div class="control"><div class="control-top"><label for="emWireY">探针 y</label><span class="value" id="emWireYValue">0.000 m</span></div><input id="emWireY" type="range" min="-0.2" max="0.2" step="0.005" value="0"></div>
+      </div>
+      <div id="emSolenoidInputs" hidden>
+        <div class="control"><div class="control-top"><label for="emTurns">匝密度 n</label><span class="value" id="emTurnsValue">800 匝/m</span></div><input id="emTurns" type="range" min="100" max="2000" step="50" value="800"></div>
+        <div class="control"><div class="control-top"><label for="emLength">线圈长度 L</label><span class="value" id="emLengthValue">0.200 m</span></div><input id="emLength" type="range" min="0.05" max="0.6" step="0.01" value="0.2"></div>
+        <div class="control"><div class="control-top"><label for="emRadius">线圈半径 R</label><span class="value" id="emRadiusValue">0.025 m</span></div><input id="emRadius" type="range" min="0.005" max="0.08" step="0.005" value="0.025"></div>
+        <div class="control"><div class="control-top"><label for="emZ">轴线上位置 z</label><span class="value" id="emZValue">0.000 m</span></div><input id="emZ" type="range" min="-0.5" max="0.5" step="0.01" value="0"></div>
+      </div>
+      <div class="probe-readout" id="emReadout" aria-live="polite" aria-atomic="true"><div><span>磁感应强度</span><strong id="emFieldValue">—</strong></div><div><span>方向</span><strong id="emDirectionValue">—</strong></div></div>
+      <p class="chart-caption" id="emModelNote">无限长直导线横截面模型；正电流沿 +Z，方向按右手定则。</p>
+    </div>
+  </div>
+</section>\`;
+  if (!html.includes("</main>")) throw new Error("Patch target missing: main closing tag");
+  html = html.replace("</main>", panel + "\\n</main>");
+}
+const oldImport = 'import { superposedDipoleField, fitMagnetScene } from "./src/magnetic-field.js";';
+const newImport = 'import { superposedDipoleField, fitMagnetScene, straightWireField, finiteSolenoidAxisField } from "./src/magnetic-field.js";';
+if (html.includes(oldImport)) html = html.replace(oldImport, newImport);
+else if (!html.includes("straightWireField, finiteSolenoidAxisField")) throw new Error("Patch target missing: electromagnetic model import");
+if (!html.includes("const emPanel = document.getElementById")) {
+  const interaction = \`
+const emPanel = document.getElementById("electromagnetismPanel");
+if (emPanel) {
+  const em = id => document.getElementById(id);
+  let emMode = "wire";
+  const setEmMode = mode => {
+    emMode = mode;
+    em("emWireMode").classList.toggle("active", mode === "wire");
+    em("emSolenoidMode").classList.toggle("active", mode === "solenoid");
+    em("emWireMode").setAttribute("aria-pressed", String(mode === "wire"));
+    em("emSolenoidMode").setAttribute("aria-pressed", String(mode === "solenoid"));
+    em("emWireInputs").hidden = mode !== "wire";
+    em("emSolenoidInputs").hidden = mode !== "solenoid";
+    updateEmReadout();
+  };
+  const updateEmReadout = () => {
+    const current = Number(em("emCurrent").value);
+    em("emCurrentValue").textContent = current.toFixed(1) + " A";
+    let field, direction;
+    if (emMode === "wire") {
+      const x = Number(em("emWireX").value), y = Number(em("emWireY").value);
+      const vector = straightWireField(x, y, current);
+      const magnitude = Math.hypot(vector.x, vector.y);
+      field = magnitude;
+      direction = current === 0 || magnitude === 0 ? "无电流 / 方向未定义" : Math.atan2(vector.y, vector.x) * 180 / Math.PI;
+      em("emWireXValue").textContent = x.toFixed(3) + " m";
+      em("emWireYValue").textContent = y.toFixed(3) + " m";
+      em("emModelNote").textContent = "无限长直导线横截面近似；核心半径用于数值正则化。忽略有限长度与周围材料磁性。";
+    } else {
+      const n = Number(em("emTurns").value), length = Number(em("emLength").value);
+      const radius = Number(em("emRadius").value), z = Number(em("emZ").value);
+      field = Math.abs(finiteSolenoidAxisField(z, radius, length, n, current));
+      direction = current === 0 ? "无电流 / 方向未定义" : (current > 0 ? "+Z 轴" : "−Z 轴");
+      em("emTurnsValue").textContent = n + " 匝/m";
+      em("emLengthValue").textContent = length.toFixed(3) + " m";
+      em("emRadiusValue").textContent = radius.toFixed(3) + " m";
+      em("emZValue").textContent = z.toFixed(3) + " m";
+      em("emModelNote").textContent = "有限长、薄壁、空气芯螺线管轴线解析近似；不计算径向分量、绕组离散结构或铁芯饱和。";
+    }
+    if (!Number.isFinite(field)) {
+      em("emFieldValue").textContent = "超出数值范围";
+      em("emDirectionValue").textContent = "请调整参数";
+      return;
+    }
+    em("emFieldValue").textContent = (field * 1000).toFixed(5) + " mT";
+    em("emDirectionValue").textContent = typeof direction === "number" ? direction.toFixed(1) + "°" : direction;
+  };
+  em("emWireMode").addEventListener("click", () => setEmMode("wire"));
+  em("emSolenoidMode").addEventListener("click", () => setEmMode("solenoid"));
+  ["emCurrent","emWireX","emWireY","emTurns","emLength","emRadius","emZ"].forEach(id => em(id).addEventListener("input", updateEmReadout));
+  updateEmReadout();
+}\`;
+  const scriptEnd = html.lastIndexOf("</script>");
+  if (scriptEnd < 0) throw new Error("Patch target missing: module script terminator");
+  html = html.slice(0, scriptEnd) + interaction + "\\n" + html.slice(scriptEnd);
+}
+await writeFile(htmlPath, html);
+
+
+if (!tests.includes("Android experiment UI exposes interactive wire and solenoid controls")) {
+  tests += \`
+
+test("Android experiment UI exposes interactive wire and solenoid controls", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.ok(html.includes('id="electromagnetismPanel"'));
+  assert.ok(html.includes('id="emWireMode"'));
+  assert.ok(html.includes('id="emSolenoidMode"'));
+  assert.ok(html.includes('id="emCurrent"'));
+  assert.ok(html.includes('id="emFieldValue"'));
+  assert.ok(html.includes("straightWireField, finiteSolenoidAxisField"));
+  assert.ok(html.includes("updateEmReadout"));
+});
+
+test("Android electromagnetic readouts document the limits of both ideal models", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.ok(html.includes("忽略有限长度与周围材料磁性"));
+  assert.ok(html.includes("不计算径向分量、绕组离散结构或铁芯饱和"));
+  assert.ok(html.includes('aria-live="polite"'));
+});
+\`;
+  await writeFile(testPath, tests);
+}
+
 console.log("Added straight-wire and finite-solenoid axial teaching models with regression tests.");
