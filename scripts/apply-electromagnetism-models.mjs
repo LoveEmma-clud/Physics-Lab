@@ -315,7 +315,7 @@ export function inducedEmfFromFluxChange(turns, initialFluxWeber, finalFluxWeber
   return emf;
 }
 `;
-if (!model.includes("export function inducedEmfFromFluxChange")) model += "\\n" + inductionModel;
+if (!model.includes("export function inducedEmfFromFluxChange")) model += "\n" + inductionModel;
 await writeFile(modelPath, model);
 if (!html.includes('id="inductionExperimentPanel"')) {
   const inductionPanel = `
@@ -334,13 +334,13 @@ if (!html.includes('id="inductionExperimentPanel"')) {
   </div>
 </section>`;
   if (!html.includes("</main>")) throw new Error("Induction panel insertion point missing");
-  html = html.replace("</main>", inductionPanel + "\\n</main>");
+  html = html.replace("</main>", inductionPanel + "\n</main>");
 }
 const inductionImport = 'import { inducedEmfFromFluxChange } from "./src/magnetic-field.js";';
 if (!html.includes(inductionImport)) {
   const scriptEnd = html.lastIndexOf("</script>");
   if (scriptEnd < 0) throw new Error("Induction script insertion point missing");
-  html = html.slice(0, scriptEnd) + inductionImport + "\\n" + html.slice(scriptEnd);
+  html = html.slice(0, scriptEnd) + inductionImport + "\n" + html.slice(scriptEnd);
 }
 if (!html.includes("const updateInductionReadout")) {
   const interaction = `
@@ -364,7 +364,7 @@ const updateInductionReadout = () => {
 updateInductionReadout();
 `;
   const scriptEnd = html.lastIndexOf("</script>");
-  html = html.slice(0, scriptEnd) + interaction + "\\n" + html.slice(scriptEnd);
+  html = html.slice(0, scriptEnd) + interaction + "\n" + html.slice(scriptEnd);
 }
 await writeFile(htmlPath, html);
 const inductionTests = `
