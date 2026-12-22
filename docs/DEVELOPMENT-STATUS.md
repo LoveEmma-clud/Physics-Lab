@@ -136,3 +136,14 @@ Working branch: `main`
 - The responsive scene now fits both magnet extents and the probe against the viewport; the live field-profile chart redraws on parameter changes and resize. This is still automated source-level validation, not a physical-device screenshot or touch test.
 - GitHub Actions was triggered by the script update. APK artifact availability and Android installation remain pending until the workflow completes.
 - No paid service, production deployment, production database change, or secret configuration was performed.
+
+
+## 2026-12-22 — Android wire and solenoid experiment controls integrated
+
+- Extended `scripts/apply-electromagnetism-models.mjs` so the Android build now injects an interactive SI calculator into the packaged WebView page for an ideal infinite straight-wire cross-section and a finite thin air-core solenoid's axial field.
+- Added current, probe-position, turns-per-metre, coil-length, coil-radius, and axial-position controls; live mT readouts; current-direction readouts; and explicit model-limit explanations. The readout is a polite live region.
+- Added regression checks for the UI controls, model imports, and model-limit text. The model remains idealized: no finite wire geometry, off-axis solenoid field, discrete winding, or core saturation.
+- Patch/build correction history: run [#40](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/50989463946) exposed nested-template syntax; run [#42](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/50989912171) verified the template fix but found the old import-contract assertion; run [#43](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/50989937238) exposed that assertion mismatch. Both were corrected before the final build.
+- Final commit: `1ecef5ba01fc492844f25e15a97327b953104217`. Actions [#44](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/50990069677) passed all 31/31 tests, Web build, Android debug APK build, and artifact upload.
+- Artifact `17516959184` was downloaded and inspected. The packaged `assets/index.html` contains the interactive wire/solenoid controls and `assets/src/magnetic-field.js` contains both model exports. APK SHA-256: `f08f5bf688c7dea1d4ac4adeae71b10c8b262039ff5c88676bc8f26601d860d2`.
+- Packaging and source-level checks only; no physical-device installation/interaction was performed. The full local prototype's keyboard navigation/accessibility enhancement remains a separate local ZIP and is not yet synchronized to this Android workflow source.
