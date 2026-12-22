@@ -370,8 +370,8 @@ await writeFile(htmlPath, html);
 const inductionTests = `
 test("Faraday-Lenz model returns signed average induced emf", async () => {
   const { inducedEmfFromFluxChange } = await import("../src/magnetic-field.js");
-  assert.equal(inducedEmfFromFluxChange(200, 0.01, 0.03, 0.1), -40);
-  assert.equal(inducedEmfFromFluxChange(200, 0.03, 0.01, 0.1), 40);
+  assert.ok(Math.abs(inducedEmfFromFluxChange(200, 0.01, 0.03, 0.1) + 40) < 1e-10);
+  assert.ok(Math.abs(inducedEmfFromFluxChange(200, 0.03, 0.01, 0.1) - 40) < 1e-10);
   assert.equal(inducedEmfFromFluxChange(200, 0.01, 0.01, 0.1), 0);
 });
 test("Faraday-Lenz emf scales with turns and inverse time", async () => {
