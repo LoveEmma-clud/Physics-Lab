@@ -310,8 +310,10 @@ export function inducedEmfFromFluxChange(turns, initialFluxWeber, finalFluxWeber
     || !Number.isInteger(turns) || turns < 1 || !(deltaTimeSeconds > 0)) {
     throw new RangeError("Turns must be a positive integer and flux/time values must be finite with positive time");
   }
-  const emf = -turns * (finalFluxWeber - initialFluxWeber) / deltaTimeSeconds;
-  if (!Number.isFinite(emf)) throw new RangeError("Induced emf exceeds numeric range");
+  const fluxChange = finalFluxWeber - initialFluxWeber;
+  if (fluxChange === 0) return 0;
+  const emf = -turns * fluxChange / deltaTimeSeconds;
+  if (!Number.isFinite(fluxChange) || !Number.isFinite(emf)) throw new RangeError("Induced emf exceeds numeric range");
   return emf;
 }
 `;
@@ -372,7 +374,9 @@ test("Faraday-Lenz model returns signed average induced emf", async () => {
   const { inducedEmfFromFluxChange } = await import("../src/magnetic-field.js");
   assert.ok(Math.abs(inducedEmfFromFluxChange(200, 0.01, 0.03, 0.1) + 40) < 1e-10);
   assert.ok(Math.abs(inducedEmfFromFluxChange(200, 0.03, 0.01, 0.1) - 40) < 1e-10);
-  assert.ok(Math.abs(inducedEmfFromFluxChange(200, 0.01, 0.01, 0.1)) < 1e-10);
+  const unchangedFluxEmf = inducedEmfFromFluxChange(200, 0.01, 0.01, 0.1);
+  assert.equal(unchangedFluxEmf, 0);
+  assert.equal(Object.is(unchangedFluxEmf, -0), false);
 });
 test("Faraday-Lenz emf scales with turns and inverse time", async () => {
   const { inducedEmfFromFluxChange } = await import("../src/magnetic-field.js");
