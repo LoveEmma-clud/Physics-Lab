@@ -167,7 +167,7 @@ test("finite-solenoid far-axis field approaches inverse-cube decay", async () =>
 const htmlPath = new URL("index.html", root);
 let html = await readFile(htmlPath, "utf8");
 if (!html.includes('id="electromagnetismPanel"')) {
-  const panel = \`
+  const panel = `
 <section class="panel measurement-panel" id="electromagnetismPanel" aria-labelledby="electromagnetismTitle">
   <div class="panel-head"><strong id="electromagnetismTitle">电流产生的磁场 · SI 实验</strong><span class="hint">理想模型 · 可调参数</span></div>
   <div class="measurement-body">
@@ -188,16 +188,16 @@ if (!html.includes('id="electromagnetismPanel"')) {
       <p class="chart-caption" id="emModelNote">无限长直导线横截面模型；正电流沿 +Z，方向按右手定则。</p>
     </div>
   </div>
-</section>\`;
+</section>`;
   if (!html.includes("</main>")) throw new Error("Patch target missing: main closing tag");
-  html = html.replace("</main>", panel + "\\n</main>");
+  html = html.replace("</main>", panel + "\n</main>");
 }
 const oldImport = 'import { superposedDipoleField, fitMagnetScene } from "./src/magnetic-field.js";';
 const newImport = 'import { superposedDipoleField, fitMagnetScene, straightWireField, finiteSolenoidAxisField } from "./src/magnetic-field.js";';
 if (html.includes(oldImport)) html = html.replace(oldImport, newImport);
 else if (!html.includes("straightWireField, finiteSolenoidAxisField")) throw new Error("Patch target missing: electromagnetic model import");
 if (!html.includes("const emPanel = document.getElementById")) {
-  const interaction = \`
+  const interaction = `
 const emPanel = document.getElementById("electromagnetismPanel");
 if (emPanel) {
   const em = id => document.getElementById(id);
@@ -248,16 +248,16 @@ if (emPanel) {
   em("emSolenoidMode").addEventListener("click", () => setEmMode("solenoid"));
   ["emCurrent","emWireX","emWireY","emTurns","emLength","emRadius","emZ"].forEach(id => em(id).addEventListener("input", updateEmReadout));
   updateEmReadout();
-}\`;
+}`;
   const scriptEnd = html.lastIndexOf("</script>");
   if (scriptEnd < 0) throw new Error("Patch target missing: module script terminator");
-  html = html.slice(0, scriptEnd) + interaction + "\\n" + html.slice(scriptEnd);
+  html = html.slice(0, scriptEnd) + interaction + "\n" + html.slice(scriptEnd);
 }
 await writeFile(htmlPath, html);
 
 
 if (!tests.includes("Android experiment UI exposes interactive wire and solenoid controls")) {
-  tests += \`
+  tests += `
 
 test("Android experiment UI exposes interactive wire and solenoid controls", async () => {
   const { readFile } = await import("node:fs/promises");
@@ -278,7 +278,7 @@ test("Android electromagnetic readouts document the limits of both ideal models"
   assert.ok(html.includes("不计算径向分量、绕组离散结构或铁芯饱和"));
   assert.ok(html.includes('aria-live="polite"'));
 });
-\`;
+`;
   await writeFile(testPath, tests);
 }
 
