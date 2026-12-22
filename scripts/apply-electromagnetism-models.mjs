@@ -299,4 +299,110 @@ test("finite-solenoid field scales linearly with current and turn density", asyn
   await writeFile(testPath, tests);
 }
 
+
+const inductionModel = `
+/** Average induced emf from a changing magnetic flux linkage (Faraday-Lenz law).
+ * turns is dimensionless, flux values are webers per turn, deltaTime is seconds.
+ * Returns volts; the negative sign encodes Lenz's law.
+ */
+export function inducedEmfFromFluxChange(turns, initialFluxWeber, finalFluxWeber, deltaTimeSeconds) {
+  if (![turns, initialFluxWeber, finalFluxWeber, deltaTimeSeconds].every(Number.isFinite)
+    || !Number.isInteger(turns) || turns < 1 || !(deltaTimeSeconds > 0)) {
+    throw new RangeError("Turns must be a positive integer and flux/time values must be finite with positive time");
+  }
+  const emf = -turns * (finalFluxWeber - initialFluxWeber) / deltaTimeSeconds;
+  if (!Number.isFinite(emf)) throw new RangeError("Induced emf exceeds numeric range");
+  return emf;
+}
+`;
+if (!model.includes("export function inducedEmfFromFluxChange")) model += "\\n" + inductionModel;
+if (!html.includes('id="inductionExperimentPanel"')) {
+  const inductionPanel = `
+<section class="panel measurement-panel" id="inductionExperimentPanel" aria-labelledby="inductionTitle">
+  <div class="panel-head"><strong id="inductionTitle">电磁感应 · 法拉第定律</strong><span class="hint">平均感应电动势</span></div>
+  <div class="measurement-body">
+    <p class="chart-caption">改变线圈磁通量，观察感应电动势大小与方向。负号表示楞次定律所描述的反向效应。</p>
+    <div class="controls">
+      <div class="control"><div class="control-top"><label for="inductionTurns">线圈匝数 N</label><span class="value" id="inductionTurnsValue">200 匝</span></div><input id="inductionTurns" type="range" min="10" max="1000" step="10" value="200"></div>
+      <div class="control"><div class="control-top"><label for="inductionFluxStart">初始磁通量 Φ₁</label><span class="value" id="inductionFluxStartValue">0.010 Wb</span></div><input id="inductionFluxStart" type="range" min="-0.1" max="0.1" step="0.001" value="0.01"></div>
+      <div class="control"><div class="control-top"><label for="inductionFluxEnd">最终磁通量 Φ₂</label><span class="value" id="inductionFluxEndValue">0.030 Wb</span></div><input id="inductionFluxEnd" type="range" min="-0.1" max="0.1" step="0.001" value="0.03"></div>
+      <div class="control"><div class="control-top"><label for="inductionDeltaTime">变化时间 Δt</label><span class="value" id="inductionDeltaTimeValue">0.100 s</span></div><input id="inductionDeltaTime" type="range" min="0.01" max="2" step="0.01" value="0.1"></div>
+      <div class="probe-readout" aria-live="polite" aria-atomic="true"><div><span>平均感应电动势 ε</span><strong id="inductionEmfValue">−40.000 V</strong></div><div><span>方向提示</span><strong id="inductionDirectionValue">抵抗磁通量增加</strong></div></div>
+      <p class="chart-caption">模型假设每匝磁通量均匀；计算的是时间区间内的平均值，不包含线圈电阻、电感和负载电路响应。</p>
+    </div>
+  </div>
+</section>`;
+  if (!html.includes("</main>")) throw new Error("Induction panel insertion point missing");
+  html = html.replace("</main>", inductionPanel + "\\n</main>");
+}
+const inductionImport = 'import { inducedEmfFromFluxChange } from "./src/magnetic-field.js";';
+if (!html.includes(inductionImport)) {
+  const scriptEnd = html.lastIndexOf("</script>");
+  if (scriptEnd < 0) throw new Error("Induction script insertion point missing");
+  html = html.slice(0, scriptEnd) + inductionImport + "\\n" + html.slice(scriptEnd);
+}
+if (!html.includes("const updateInductionReadout")) {
+  const interaction = `
+const updateInductionReadout = () => {
+  const turns = Number(document.getElementById("inductionTurns").value);
+  const initialFlux = Number(document.getElementById("inductionFluxStart").value);
+  const finalFlux = Number(document.getElementById("inductionFluxEnd").value);
+  const deltaTime = Number(document.getElementById("inductionDeltaTime").value);
+  document.getElementById("inductionTurnsValue").textContent = turns + " 匝";
+  document.getElementById("inductionFluxStartValue").textContent = initialFlux.toFixed(3) + " Wb";
+  document.getElementById("inductionFluxEndValue").textContent = finalFlux.toFixed(3) + " Wb";
+  document.getElementById("inductionDeltaTimeValue").textContent = deltaTime.toFixed(2) + " s";
+  const emf = inducedEmfFromFluxChange(turns, initialFlux, finalFlux, deltaTime);
+  document.getElementById("inductionEmfValue").textContent = (emf < 0 ? "−" : "+") + Math.abs(emf).toFixed(3) + " V";
+  const direction = finalFlux === initialFlux ? "磁通量不变，无感应电动势" : (finalFlux > initialFlux ? "抵抗磁通量增加" : "抵抗磁通量减少");
+  document.getElementById("inductionDirectionValue").textContent = direction;
+};
+["inductionTurns","inductionFluxStart","inductionFluxEnd","inductionDeltaTime"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateInductionReadout);
+});
+updateInductionReadout();
+`;
+  const scriptEnd = html.lastIndexOf("</script>");
+  html = html.slice(0, scriptEnd) + interaction + "\\n" + html.slice(scriptEnd);
+}
+await writeFile(htmlPath, html);
+const inductionTests = `
+test("Faraday-Lenz model returns signed average induced emf", async () => {
+  const { inducedEmfFromFluxChange } = await import("../src/magnetic-field.js");
+  assert.equal(inducedEmfFromFluxChange(200, 0.01, 0.03, 0.1), -40);
+  assert.equal(inducedEmfFromFluxChange(200, 0.03, 0.01, 0.1), 40);
+  assert.equal(inducedEmfFromFluxChange(200, 0.01, 0.01, 0.1), 0);
+});
+test("Faraday-Lenz emf scales with turns and inverse time", async () => {
+  const { inducedEmfFromFluxChange } = await import("../src/magnetic-field.js");
+  const baseline = inducedEmfFromFluxChange(100, 0, 0.02, 0.2);
+  assert.equal(inducedEmfFromFluxChange(200, 0, 0.02, 0.2), baseline * 2);
+  assert.equal(inducedEmfFromFluxChange(100, 0, 0.02, 0.1), baseline * 2);
+});
+test("Faraday-Lenz model rejects invalid turns and time", async () => {
+  const { inducedEmfFromFluxChange } = await import("../src/magnetic-field.js");
+  assert.throws(() => inducedEmfFromFluxChange(0, 0, 0.1, 1), RangeError);
+  assert.throws(() => inducedEmfFromFluxChange(2.5, 0, 0.1, 1), RangeError);
+  assert.throws(() => inducedEmfFromFluxChange(10, 0, 0.1, 0), RangeError);
+  assert.throws(() => inducedEmfFromFluxChange(10, 0, Number.POSITIVE_INFINITY, 1), RangeError);
+});
+test("Android package exposes live Faraday-Lenz experiment controls", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.ok(html.includes('id="inductionExperimentPanel"'));
+  assert.ok(html.includes('id="inductionTurns"'));
+  assert.ok(html.includes('id="inductionFluxStart"'));
+  assert.ok(html.includes('id="inductionFluxEnd"'));
+  assert.ok(html.includes('id="inductionDeltaTime"'));
+  assert.ok(html.includes("updateInductionReadout"));
+  assert.ok(html.includes("inducedEmfFromFluxChange"));
+  assert.ok(html.includes("楞次定律"));
+});
+`;
+if (!tests.includes("Faraday-Lenz model returns signed average induced emf")) {
+  tests += inductionTests;
+  await writeFile(testPath, tests);
+}
+console.log("Added Faraday-Lenz induction calculator and regression coverage.");
+
 console.log("Added straight-wire and finite-solenoid axial teaching models with regression tests.");
