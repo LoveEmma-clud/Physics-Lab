@@ -167,3 +167,10 @@ Working branch: `main`
 - Fix commits: `639fd8d7f7b74ca222c4abeeece0b56ecea21e49` and `bd02f6313c3e07808d7c1ac2ee098b316d4ded15` on `feature/electromagnetism-model-build-fix`.
 - Android workflow [#51](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51194149996) was running after the tolerance correction; test/build/APK artifact results remain pending. The previous failed run did not produce an APK.
 - No default-branch change, production deployment, paid service, or device installation was performed.
+
+
+## 2026-12-23 — signed-zero regression follow-up
+
+- Run [#51](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51194149996) passed the patch step and all preceding straight-wire/solenoid checks, but the induction zero-flux case exposed JavaScript negative zero (`-0`) under strict equality. Updated the generated test to compare the absolute value against a small tolerance.
+- Follow-up commit: `fba55e970a0d5a8c17a28e6e5c19ce62cf76e288` on `feature/electromagnetism-model-build-fix`.
+- Android workflow [#52](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51194270808) was queued after the correction. Test/build/APK status is pending; no new APK is claimed yet.
