@@ -283,4 +283,20 @@ test("Android electromagnetic readouts document the limits of both ideal models"
   await writeFile(testPath, tests);
 }
 
+if (!tests.includes("finite-solenoid field scales linearly with current and turn density")) {
+  tests += `
+test("finite-solenoid field scales linearly with current and turn density", async () => {
+  const { finiteSolenoidAxisField } = await import("../src/magnetic-field.js");
+  const baseline = finiteSolenoidAxisField(0.03, 0.02, 0.2, 800, 1.5);
+  const doubledCurrent = finiteSolenoidAxisField(0.03, 0.02, 0.2, 800, 3);
+  const doubledTurns = finiteSolenoidAxisField(0.03, 0.02, 0.2, 1600, 1.5);
+  const zeroCurrent = finiteSolenoidAxisField(0.03, 0.02, 0.2, 800, 0);
+  assert.ok(Math.abs(doubledCurrent - 2 * baseline) <= Math.abs(baseline) * 1e-12);
+  assert.ok(Math.abs(doubledTurns - 2 * baseline) <= Math.abs(baseline) * 1e-12);
+  assert.equal(zeroCurrent, 0);
+});
+`;
+  await writeFile(testPath, tests);
+}
+
 console.log("Added straight-wire and finite-solenoid axial teaching models with regression tests.");
