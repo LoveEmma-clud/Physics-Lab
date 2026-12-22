@@ -147,3 +147,14 @@ Working branch: `main`
 - Final commit: `1ecef5ba01fc492844f25e15a97327b953104217`. Actions [#44](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/50990069677) passed all 31/31 tests, Web build, Android debug APK build, and artifact upload.
 - Artifact `17516959184` was downloaded and inspected. The packaged `assets/index.html` contains the interactive wire/solenoid controls and `assets/src/magnetic-field.js` contains both model exports. APK SHA-256: `f08f5bf688c7dea1d4ac4adeae71b10c8b262039ff5c88676bc8f26601d860d2`.
 - Packaging and source-level checks only; no physical-device installation/interaction was performed. The full local prototype's keyboard navigation/accessibility enhancement remains a separate local ZIP and is not yet synchronized to this Android workflow source.
+
+
+## 2026-12-22 — keyboard accessibility packaged in Android test APK
+
+- Updated `scripts/apply-responsive-fixes.mjs`: the magnetic-field canvas is now keyboard-focusable, has an accessible description, and supports Left/Right arrow keys to rotate the view in five-degree steps; pointer dragging remains available.
+- Added a regression test for the focusable canvas, accessible role, arrow-key handlers, and graph refresh.
+- Commit: `055dac36a9a50cf73085e868fa843b4360648a65`.
+- The first workflow attempt on the intermediate commit [#45](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/50990302661) did not complete the patch stage because the generated test template still contained an escaping issue; corrected before the final run.
+- Final Android workflow [#46](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/50990314047) passed 32/32 tests, Web build, Android debug APK build, and artifact upload.
+- Artifact `17518905533` was downloaded and inspected. The APK contains the keyboard-focusable canvas, ArrowLeft/ArrowRight handler, interactive wire/solenoid panel, and both electromagnetic model exports. APK SHA-256: `71b14bbf788586efe23293c38722c1d53f2d7f36ca56aa0f6f5b2716c4c80b61`.
+- This verifies source, automated tests, and packaged assets only; physical-device installation and hands-on keyboard/touch testing remain outstanding.
