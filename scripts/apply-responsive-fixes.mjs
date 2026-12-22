@@ -170,7 +170,7 @@ if (!mobileTests.includes('mobile magnetic preview remains visible while experim
 
 
 if (!mobileTests.includes("magnetic field canvas supports keyboard angle control")) {
-  mobileTests += \`
+  mobileTests += `
 test("magnetic field canvas supports keyboard angle control", async () => {
   const { readFile } = await import("node:fs/promises");
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
@@ -180,7 +180,7 @@ test("magnetic field canvas supports keyboard angle control", async () => {
   assert.ok(html.includes("ArrowRight"));
   assert.ok(html.includes("drawSamplesChart()"));
 });
-\`;
+`;
   await writeFile(mobileTestPath, mobileTests);
 }
 
