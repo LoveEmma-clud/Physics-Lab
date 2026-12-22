@@ -316,6 +316,7 @@ export function inducedEmfFromFluxChange(turns, initialFluxWeber, finalFluxWeber
 }
 `;
 if (!model.includes("export function inducedEmfFromFluxChange")) model += "\\n" + inductionModel;
+await writeFile(modelPath, model);
 if (!html.includes('id="inductionExperimentPanel"')) {
   const inductionPanel = `
 <section class="panel measurement-panel" id="inductionExperimentPanel" aria-labelledby="inductionTitle">
