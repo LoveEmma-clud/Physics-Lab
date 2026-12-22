@@ -41,6 +41,7 @@ export function finiteSolenoidAxisField(xMeters, radiusMeters, lengthMeters, tur
 await writeFile(modelPath, model);
 const testPath = new URL("test/magnetic-field.test.js", root);
 let tests = await readFile(testPath, "utf8");
+tests = tests.replace("assert.ok(html.includes('import { superposedDipoleField, fitMagnetScene }'));", "assert.ok(html.includes('import { superposedDipoleField, fitMagnetScene, straightWireField, finiteSolenoidAxisField }'));");
 if (!tests.includes("straight wire obeys the right-hand rule")) {
   tests += `
 
