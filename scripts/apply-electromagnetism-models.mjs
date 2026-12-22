@@ -157,7 +157,7 @@ test("finite-solenoid far-axis field approaches inverse-cube decay", async () =>
   const near = finiteSolenoidAxisField(2, 0.02, 0.2, 1000, 2);
   const far = finiteSolenoidAxisField(4, 0.02, 0.2, 1000, 2);
   const ratio = far / near;
-  assert.ok(ratio > 0.123 && ratio < 0.126, `expected far-field ratio near 1/8, got ${ratio}`);
+  assert.ok(ratio > 0.123 && ratio < 0.126, "expected far-field ratio near 1/8, got " + ratio);
 });
 `;
   await writeFile(testPath, tests);
