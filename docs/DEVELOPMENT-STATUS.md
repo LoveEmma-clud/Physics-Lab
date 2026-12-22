@@ -158,3 +158,12 @@ Working branch: `main`
 - Final Android workflow [#46](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/50990314047) passed 32/32 tests, Web build, Android debug APK build, and artifact upload.
 - Artifact `17518905533` was downloaded and inspected. The APK contains the keyboard-focusable canvas, ArrowLeft/ArrowRight handler, interactive wire/solenoid panel, and both electromagnetic model exports. APK SHA-256: `71b14bbf788586efe23293c38722c1d53f2d7f36ca56aa0f6f5b2716c4c80b61`.
 - This verifies source, automated tests, and packaged assets only; physical-device installation and hands-on keyboard/touch testing remain outstanding.
+
+
+## 2026-12-23 — Faraday–Lenz patch generator correction
+
+- Fixed the induction patch generator's double-escaped newline output, which had appended a literal backslash-n token to the generated `src/magnetic-field.js` and caused a JavaScript syntax error in Android workflow run [#50](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51194023360).
+- The next run exposed a strict floating-point equality in the signed-emf test (`-39.99999999999999` versus `-40`). Updated the generated test to use a 1e-10 absolute tolerance rather than exact equality.
+- Fix commits: `639fd8d7f7b74ca222c4abeeece0b56ecea21e49` and `bd02f6313c3e07808d7c1ac2ee098b316d4ded15` on `feature/electromagnetism-model-build-fix`.
+- Android workflow [#51](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51194149996) was running after the tolerance correction; test/build/APK artifact results remain pending. The previous failed run did not produce an APK.
+- No default-branch change, production deployment, paid service, or device installation was performed.
