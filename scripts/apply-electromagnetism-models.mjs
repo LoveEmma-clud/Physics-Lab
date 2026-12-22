@@ -135,4 +135,32 @@ test("zero current produces a zero straight-wire field", async () => {
 `;
   await writeFile(testPath, tests);
 }
+
+if (!tests.includes("finite-solenoid centre field matches the closed-form expression")) {
+  tests += `
+
+test("finite-solenoid centre field matches the closed-form SI expression", async () => {
+  const { finiteSolenoidAxisField } = await import("../src/magnetic-field.js");
+  const mu0 = 4 * Math.PI * 1e-7;
+  const radius = 0.02;
+  const length = 0.2;
+  const turnsPerMetre = 1000;
+  const current = 2;
+  const half = length / 2;
+  const expected = mu0 * turnsPerMetre * current * half / Math.hypot(radius, half);
+  const actual = finiteSolenoidAxisField(0, radius, length, turnsPerMetre, current);
+  assert.ok(Math.abs(actual - expected) <= expected * 1e-12);
+});
+
+test("finite-solenoid far-axis field approaches inverse-cube decay", async () => {
+  const { finiteSolenoidAxisField } = await import("../src/magnetic-field.js");
+  const near = finiteSolenoidAxisField(2, 0.02, 0.2, 1000, 2);
+  const far = finiteSolenoidAxisField(4, 0.02, 0.2, 1000, 2);
+  const ratio = far / near;
+  assert.ok(ratio > 0.123 && ratio < 0.126, `expected far-field ratio near 1/8, got ${ratio}`);
+});
+`;
+  await writeFile(testPath, tests);
+}
+
 console.log("Added straight-wire and finite-solenoid axial teaching models with regression tests.");
