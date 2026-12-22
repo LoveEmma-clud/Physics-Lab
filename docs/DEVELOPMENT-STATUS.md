@@ -174,3 +174,10 @@ Working branch: `main`
 - Run [#51](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51194149996) passed the patch step and all preceding straight-wire/solenoid checks, but the induction zero-flux case exposed JavaScript negative zero (`-0`) under strict equality. Updated the generated test to compare the absolute value against a small tolerance.
 - Follow-up commit: `fba55e970a0d5a8c17a28e6e5c19ce62cf76e288` on `feature/electromagnetism-model-build-fix`.
 - Android workflow [#52](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51194270808) was queued after the correction. Test/build/APK status is pending; no new APK is claimed yet.
+
+
+## 2026-12-23 — induction tests and zero-emf semantics
+
+- Android workflow [#52](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51194270808) completed successfully on commit `fba55e970a0d5a8c17a28e6e5c19ce62cf76e288`: all 37 tests passed, the Web build passed, the Android debug APK built, and the artifact uploaded. Artifact `17603049178`, 1,140,523 bytes; archive digest SHA-256 `e55dd88d2af5f54db2d7d7e949d031add0f5747d4e5cd0e6430216fc7a32d5f0`.
+- Follow-up model commit `c20b307b04f528ed8b38072a0daf55681f0821d2` canonicalizes unchanged-flux induced emf to positive zero and rejects overflow in the flux difference as well as the final emf. Its Android workflow [#53](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51194426459) was still running at this status update; no artifact from #53 is claimed.
+- The induction calculation is an average emf from per-turn flux change over a finite interval, with SI units (Wb, s, V); it does not model circuit resistance, inductance, or load response.
