@@ -8,8 +8,12 @@ on:
       - '.github/workflows/build-apk.yml'
       - 'scripts/**'
 
+permissions:
+  contents: read
+
 jobs:
   build:
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
