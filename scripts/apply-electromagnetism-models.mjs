@@ -328,7 +328,7 @@ export function inducedEmfFromFluxChange(turns, initialFluxWeber, finalFluxWeber
   }
   const fluxChange = finalFluxWeber - initialFluxWeber;
   if (fluxChange === 0) return 0;
-  const emf = -turns * fluxChange / deltaTimeSeconds;
+  const emf = -(fluxChange / deltaTimeSeconds) * turns;
   if (!Number.isFinite(fluxChange) || !Number.isFinite(emf)) throw new RangeError("Induced emf exceeds numeric range");
   return emf;
 }
@@ -422,6 +422,18 @@ test("Android package exposes live Faraday-Lenz experiment controls", async () =
 `;
 if (!tests.includes("Faraday-Lenz model returns signed average induced emf")) {
   tests += inductionTests;
+  await writeFile(testPath, tests);
+}
+
+if (!tests.includes("Faraday-Lenz calculation avoids intermediate overflow when the final emf is finite")) {
+  tests += `
+test("Faraday-Lenz calculation avoids intermediate overflow when the final emf is finite", async () => {
+  const { inducedEmfFromFluxChange } = await import("../src/magnetic-field.js");
+  const emf = inducedEmfFromFluxChange(10, 0, 1e308, 1e308);
+  assert.equal(emf, -10);
+  assert.ok(Number.isFinite(emf));
+});
+`;
   await writeFile(testPath, tests);
 }
 console.log("Added Faraday-Lenz induction calculator and regression coverage.");
