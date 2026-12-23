@@ -165,6 +165,22 @@ test("finite-solenoid far-axis field approaches inverse-cube decay", async () =>
 }
 
 
+if (!tests.includes("finite-solenoid axial field decreases away from its centre")) {
+  tests += `
+
+test("finite-solenoid axial field decreases away from its centre", async () => {
+  const { finiteSolenoidAxisField } = await import("../src/magnetic-field.js");
+  const centre = finiteSolenoidAxisField(0, 0.02, 0.2, 1000, 2);
+  const nearEnd = finiteSolenoidAxisField(0.2, 0.02, 0.2, 1000, 2);
+  const far = finiteSolenoidAxisField(1, 0.02, 0.2, 1000, 2);
+  assert.ok(centre > nearEnd && nearEnd > far);
+  assert.ok(far > 0);
+});
+`;
+  await writeFile(testPath, tests);
+}
+
+
 const htmlPath = new URL("index.html", root);
 let html = await readFile(htmlPath, "utf8");
 if (!html.includes('id="electromagnetismPanel"')) {
