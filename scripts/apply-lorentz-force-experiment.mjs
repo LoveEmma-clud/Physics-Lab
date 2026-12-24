@@ -63,12 +63,12 @@ const panel = `
 `;
 if (!html.includes('id="lorentzExperimentPanel"')) {
   if (!html.includes("</main>")) throw new Error("Expected main closing tag in Android web page");
-  html = html.replace("</main>", panel + "\\n</main>");
+  html = html.replace("</main>", panel + "\n</main>");
 }
 const importLine = 'import { lorentzMagneticForce, vectorMagnitude3 } from "./src/lorentz-force.js";';
 if (!html.includes(importLine)) {
   if (!html.includes('<script type="module">')) throw new Error("Expected module script in Android web page");
-  html = html.replace('<script type="module">', '<script type="module">\\n' + importLine);
+  html = html.replace('<script type="module">', '<script type="module">\n' + importLine);
 }
 const handler = `
 const lorentzValue = id => Number(document.getElementById("lorentz" + id).value);
@@ -92,7 +92,7 @@ updateLorentzReadout();
 if (!html.includes("const updateLorentzReadout")) {
   const scriptEnd = html.lastIndexOf("</script>");
   if (scriptEnd < 0) throw new Error("Expected module script terminator");
-  html = html.slice(0, scriptEnd) + handler + "\\n" + html.slice(scriptEnd);
+  html = html.slice(0, scriptEnd) + handler + "\n" + html.slice(scriptEnd);
 }
 await writeFile(htmlPath, html);
 
