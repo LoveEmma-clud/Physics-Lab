@@ -214,3 +214,12 @@ Working branch: `main`
 - Android workflow [#62](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51524933193) completed successfully on `187cbcf8292294903d01930db4c85a67d91e1b4d`: source patching, `npm test` (45/45 passed), `npm run build`, Android debug APK build, and artifact upload all passed.
 - Artifact `17742967955` (1,142,190 bytes; archive digest `b459c69a3bf7587390a4add2ee59a62ed29ed14328a1a1a23163bd8d2706302d`) was downloaded and inspected. The APK contains `assets/index.html`, `assets/src/magnetic-field.js`, and `assets/src/lorentz-force.js`; the packaged HTML contains the Lorentz calculator panel and controls. APK SHA-256: `a075728a146700be0cdb818a72d31e7342fee908f91ce957f392304c37fab8b1`.
 - This confirms automated tests, Web build, Android compilation, artifact upload, and packaged asset presence only. No physical-device installation or touch interaction was performed. The magnetic dipole visualization remains a dimensionless 2D teaching projection; the straight-wire, finite-solenoid, Faraday–Lenz, and Lorentz models retain their documented idealizations.
+
+
+## 2026-12-25 — validate safe integer turn counts in Faraday–Lenz model
+
+- Tightened the generated average induced-emf model to require `Number.isSafeInteger(turns)`, preventing imprecise integer turn counts from entering the calculation.
+- Added an injected regression test that accepts the largest safe integer and rejects the next representable unsafe integer.
+- Code commit: `1da2702c9de4b4bddff7ad81b911ea72cb24a0cc` on `feature/electromagnetism-model-build-fix`.
+- Android workflow [51686492263](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51686492263) was still running at the time of this status update; APK generation is not claimed until its artifact is verified.
+- Model remains an average Faraday–Lenz teaching calculation with uniform per-turn flux assumption; no full circuit response or 3D field simulation is implied. No physical-device test was performed.
