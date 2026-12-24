@@ -1,5 +1,18 @@
 # Physics Lab development status
 
+Updated: 2026-12-22 (JST)
+
+## 2026-12-22 — straight-wire model regression coverage
+
+- Extended `scripts/apply-electromagnetism-models.mjs` with two idempotent tests for the existing ideal infinite straight-wire model: inverse-distance scaling outside its softened core and zero field at zero current.
+- Commit: `0f0a5d4c5b55a0ab3f924e1319037e9798011288` on `feature/electromagnetism-model-build-fix`.
+- GitHub Actions run [50927193275](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/50927193275) completed successfully. The source-project unpack/patch step, `npm test` (27/27 passed), `npm run build`, Android debug APK build, and artifact upload all passed.
+- Artifact `17491257877` (`Physics-Lab-Android-Test-APK`, 1,137,474 bytes) was downloaded. The contained `app-debug.apk` is 1,168,763 bytes; its packaged `assets/src/magnetic-field.js` was inspected and contains both `straightWireField` and `finiteSolenoidAxisField`.
+- APK SHA-256: `6e08da18ab71333c31045610e84fd2d467cb55f31f3c4985a71d656bd4f5b5ae`.
+- Automated build/package verification only; no physical-device installation or interaction test was performed. The wire remains an ideal infinite-wire 2D cross-section with core softening, and the solenoid remains an on-axis approximation, not a full 3D finite-element model.
+
+# Physics Lab development status
+
 Updated: 2026-12-14 (JST)
 Working branch: `main`
 
@@ -84,3 +97,87 @@ Working branch: `main`
 - Android workflow [49670105461](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/49670105461) completed successfully: patch application, automated tests, Web build, Android debug APK build, and artifact upload all succeeded.
 - Artifact `16940232648` was downloaded. Packaged `assets/index.html` was inspected and contains the responsive sticky offset. APK SHA-256: `bbc8f214d5973373e032109aac40de58dc1100e45ce4711d29ff23f2d9eaafe6`.
 - Automated packaging verification is complete; physical phone validation of header overlap, magnet visibility, and live graph while dragging sliders remains outstanding.
+
+
+## 2026-12-18 — restore electromagnetism models to reproducible Android build
+
+- Created isolated branch `feature/electromagnetism-model-build-fix` from `main`; no default-branch changes were made.
+- The Android workflow had stopped invoking `scripts/apply-electromagnetism-models.mjs`, so the straight-wire and finite-solenoid model patch was not included in the packaged source. Restored that patch step.
+- Fixed the patch generator's escaped-newline defect in the generated test source, which otherwise emitted a literal backslash-n and could make the test file unparsable.
+- Hardened the straight-wire model against non-finite coordinates/current/permeability and non-positive permeability/core radius. Solenoid validation now also rejects non-finite permeability.
+- Regression tests are generated for current reversal/right-hand rule, finite-solenoid symmetry/limit, and invalid parameters.
+- Commits: `e95712f08107650aa5e2ae5c45d9cb55f9a987d5`, `bae90bbc762bebcbce323cb0d09b173dcfb53930`, `fad3486afe3219560f9afc196b4dea346111ed76`.
+- GitHub Actions must validate patch execution, test count, Web build, and APK packaging before this change is accepted. No Android APK from this branch is claimed yet; physical-device validation remains outstanding.
+
+
+## 2026-12-18 — Android build verification for electromagnetism model patch
+
+- Android workflow run [#50241674045](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/50241674045) completed its patch, automated test, Web build, Android debug APK build, and artifact upload steps successfully on branch `feature/electromagnetism-model-build-fix`, code commit `fad3486afe3219560f9afc196b4dea346111ed76`.
+- Artifact `17201772703` (`Physics-Lab-Android-Test-APK`, 1,137,268 bytes) was downloaded. The archive contains `app-debug.apk` (1,168,559 bytes); the APK ZIP was inspected and contains both `assets/index.html` and `assets/src/magnetic-field.js`. The packaged module contains `straightWireField` and `finiteSolenoidAxisField`.
+- APK SHA-256: `69e14ede9f48f93b20e6fbe588a5c23efd54cba9625082583abec6fa315b22a9`; artifact archive SHA-256: `fe1d8e7886da5bfbb430e507b445bf7f54b7dd983afab15d0d78cf38b3f3df86`.
+- This is automated build and package-content verification, not physical-device installation or interactive validation. The solenoid model is central-axis only; the straight-wire model is an ideal infinite-wire 2D cross-section with a finite core regularization. Neither is a complete 3D finite-element solver.
+
+
+## 2026-12-19 — numerical stability for wire and finite-solenoid models
+
+- Updated the reproducible Android patch script to use `Math.hypot` and normalized direction components for the ideal infinite straight-wire model, avoiding overflow from squaring very large finite coordinates.
+- Normalized finite-solenoid axial geometry before combining axial distances, preventing overflow in the end-angle terms for extreme finite coordinates. The model remains an on-axis thin-solenoid approximation, not an off-axis 3D solution.
+- Added a regression test for extreme finite geometry in both models. Existing tests continue to cover right-hand-rule reversal, finite-solenoid axial symmetry, and invalid dimensions.
+- Commit: `f7b13678466a956d187612d88810ff5cff4a9899` on `feature/electromagnetism-model-build-fix`.
+- Android workflow [run #35](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/50478803916) was queued/running when this entry was prepared. Test, Web build, APK build and artifact status must be confirmed from that run before acceptance.
+- No physical-device installation test was performed.
+
+
+## 2026-12-20 mobile regression follow-up
+
+- Rechecked the dedicated feature branch at the start of this run; the current branch remains `feature/electromagnetism-model-build-fix` and the earlier Android artifact is from a prior commit, not the current mobile-preview patch.
+- Updated `scripts/apply-responsive-fixes.mjs` so the original source ZIP's mobile-fit assertion is migrated from the old 0.38 scale floor to the current 0.12 floor and matching viewport padding. This prevents a stale regression assertion from failing after the clipping fix is applied.
+- Reconstructed the source project from the checked-in base ZIP plus the current mobile-preview files. The first test run exposed the stale assertion (16/17 passed); after updating the assertion to match the new renderer, `npm test` passed 17/17, `npm run build` passed, and `node --check src/magnetic-field.js` passed.
+- The responsive scene now fits both magnet extents and the probe against the viewport; the live field-profile chart redraws on parameter changes and resize. This is still automated source-level validation, not a physical-device screenshot or touch test.
+- GitHub Actions was triggered by the script update. APK artifact availability and Android installation remain pending until the workflow completes.
+- No paid service, production deployment, production database change, or secret configuration was performed.
+
+
+## 2026-12-22 — Android wire and solenoid experiment controls integrated
+
+- Extended `scripts/apply-electromagnetism-models.mjs` so the Android build now injects an interactive SI calculator into the packaged WebView page for an ideal infinite straight-wire cross-section and a finite thin air-core solenoid's axial field.
+- Added current, probe-position, turns-per-metre, coil-length, coil-radius, and axial-position controls; live mT readouts; current-direction readouts; and explicit model-limit explanations. The readout is a polite live region.
+- Added regression checks for the UI controls, model imports, and model-limit text. The model remains idealized: no finite wire geometry, off-axis solenoid field, discrete winding, or core saturation.
+- Patch/build correction history: run [#40](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/50989463946) exposed nested-template syntax; run [#42](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/50989912171) verified the template fix but found the old import-contract assertion; run [#43](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/50989937238) exposed that assertion mismatch. Both were corrected before the final build.
+- Final commit: `1ecef5ba01fc492844f25e15a97327b953104217`. Actions [#44](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/50990069677) passed all 31/31 tests, Web build, Android debug APK build, and artifact upload.
+- Artifact `17516959184` was downloaded and inspected. The packaged `assets/index.html` contains the interactive wire/solenoid controls and `assets/src/magnetic-field.js` contains both model exports. APK SHA-256: `f08f5bf688c7dea1d4ac4adeae71b10c8b262039ff5c88676bc8f26601d860d2`.
+- Packaging and source-level checks only; no physical-device installation/interaction was performed. The full local prototype's keyboard navigation/accessibility enhancement remains a separate local ZIP and is not yet synchronized to this Android workflow source.
+
+
+## 2026-12-22 — keyboard accessibility packaged in Android test APK
+
+- Updated `scripts/apply-responsive-fixes.mjs`: the magnetic-field canvas is now keyboard-focusable, has an accessible description, and supports Left/Right arrow keys to rotate the view in five-degree steps; pointer dragging remains available.
+- Added a regression test for the focusable canvas, accessible role, arrow-key handlers, and graph refresh.
+- Commit: `055dac36a9a50cf73085e868fa843b4360648a65`.
+- The first workflow attempt on the intermediate commit [#45](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/50990302661) did not complete the patch stage because the generated test template still contained an escaping issue; corrected before the final run.
+- Final Android workflow [#46](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/50990314047) passed 32/32 tests, Web build, Android debug APK build, and artifact upload.
+- Artifact `17518905533` was downloaded and inspected. The APK contains the keyboard-focusable canvas, ArrowLeft/ArrowRight handler, interactive wire/solenoid panel, and both electromagnetic model exports. APK SHA-256: `71b14bbf788586efe23293c38722c1d53f2d7f36ca56aa0f6f5b2716c4c80b61`.
+- This verifies source, automated tests, and packaged assets only; physical-device installation and hands-on keyboard/touch testing remain outstanding.
+
+
+## 2026-12-23 — Faraday–Lenz patch generator correction
+
+- Fixed the induction patch generator's double-escaped newline output, which had appended a literal backslash-n token to the generated `src/magnetic-field.js` and caused a JavaScript syntax error in Android workflow run [#50](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51194023360).
+- The next run exposed a strict floating-point equality in the signed-emf test (`-39.99999999999999` versus `-40`). Updated the generated test to use a 1e-10 absolute tolerance rather than exact equality.
+- Fix commits: `639fd8d7f7b74ca222c4abeeece0b56ecea21e49` and `bd02f6313c3e07808d7c1ac2ee098b316d4ded15` on `feature/electromagnetism-model-build-fix`.
+- Android workflow [#51](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51194149996) was running after the tolerance correction; test/build/APK artifact results remain pending. The previous failed run did not produce an APK.
+- No default-branch change, production deployment, paid service, or device installation was performed.
+
+
+## 2026-12-23 — signed-zero regression follow-up
+
+- Run [#51](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51194149996) passed the patch step and all preceding straight-wire/solenoid checks, but the induction zero-flux case exposed JavaScript negative zero (`-0`) under strict equality. Updated the generated test to compare the absolute value against a small tolerance.
+- Follow-up commit: `fba55e970a0d5a8c17a28e6e5c19ce62cf76e288` on `feature/electromagnetism-model-build-fix`.
+- Android workflow [#52](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51194270808) was queued after the correction. Test/build/APK status is pending; no new APK is claimed yet.
+
+
+## 2026-12-23 — induction tests and zero-emf semantics
+
+- Android workflow [#52](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51194270808) completed successfully on commit `fba55e970a0d5a8c17a28e6e5c19ce62cf76e288`: all 37 tests passed, the Web build passed, the Android debug APK built, and the artifact uploaded. Artifact `17603049178`, 1,140,523 bytes; archive digest SHA-256 `e55dd88d2af5f54db2d7d7e949d031add0f5747d4e5cd0e6430216fc7a32d5f0`.
+- Follow-up model commit `c20b307b04f528ed8b38072a0daf55681f0821d2` canonicalizes unchanged-flux induced emf to positive zero and rejects overflow in the flux difference as well as the final emf. Its Android workflow [#53](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51194426459) was still running at this status update; no artifact from #53 is claimed.
+- The induction calculation is an average emf from per-turn flux change over a finite interval, with SI units (Wb, s, V); it does not model circuit resistance, inductance, or load response.

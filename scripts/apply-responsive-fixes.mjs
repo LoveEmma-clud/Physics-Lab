@@ -42,6 +42,16 @@ html = replaceOnce(html,
   "forEach(id=>$(id).addEventListener('input',()=>{update();draw();drawSamplesChart()}));",
   "forEach(id=>$(id).addEventListener('input',()=>{update();draw();drawSamplesChart()}));if('ResizeObserver' in window){const chartResizeObserver=new ResizeObserver(()=>drawSamplesChart());chartResizeObserver.observe($('sampleChart').parentElement);const fieldResizeObserver=new ResizeObserver(()=>{draw();drawSamplesChart()});fieldResizeObserver.observe(canvas.parentElement)}window.addEventListener('orientationchange',()=>requestAnimationFrame(()=>{draw();drawSamplesChart()}),{passive:true});",
   "redraw graph after viewport resize");
+
+html = replaceOnce(html,
+  '<canvas id="field"></canvas>',
+  '<canvas id="field" tabindex="0" role="img" aria-label="条形磁铁磁场二维投影；聚焦后可用左右方向键旋转观察角度，也可拖动视图。"></canvas>',
+  "keyboard accessible magnetic canvas");
+html = replaceOnce(html,
+  "canvas.addEventListener('pointerdown',e=>{lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});",
+  "canvas.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();drag=Math.max(-90,Math.min(90,drag+(e.key==='ArrowRight'?5:-5)));update();draw();drawSamplesChart()}});canvas.addEventListener('pointerdown',e=>{lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});",
+  "keyboard angle controls");
+
 // Normalize the document boundary after all injected CSS patches. Some upstream
 // preview ZIP revisions omit the stylesheet terminator; without this guard the
 // browser treats the entire body as CSS and Android WebView displays a blank page.
@@ -65,6 +75,14 @@ if (!model.includes("export function fitMagnetScene")) {
 await write("src/magnetic-field.js", model);
 
 let tests = await read("test/magnetic-field.test.js");
+// Keep the original mobile-fit contract aligned with the lower, clipping-safe
+// scale floor installed above. Without this migration, the source ZIP's older
+// assertion fails even though the new responsive renderer is correct.
+tests = tests.replace(
+  "const fit=Math.max(.38,Math.min(1,(w/2-18)/extent.x,(h/2-24)/extent.y))",
+  "const fit=Math.max(.12,Math.min(1,(w/2-22)/extent.x,(h/2-28)/extent.y))"
+);
+
 if (!tests.includes("responsive scene transform keeps both magnets")) {
   tests = tests.replace("import { dipoleField, magnitude }", "import { dipoleField, magnitude, fitMagnetScene }");
   tests = tests.replace("assert.ok(html.includes('import { superposedDipoleField }'));", "assert.ok(html.includes('import { superposedDipoleField, fitMagnetScene }'));");
@@ -147,6 +165,22 @@ const mobileTestPath = new URL('test/magnetic-field.test.js', root);
 let mobileTests = await readFile(mobileTestPath, 'utf8');
 if (!mobileTests.includes('mobile magnetic preview remains visible while experiment controls scroll')) {
   mobileTests += mobilePreviewRegression;
+  await writeFile(mobileTestPath, mobileTests);
+}
+
+
+if (!mobileTests.includes("magnetic field canvas supports keyboard angle control")) {
+  mobileTests += `
+test("magnetic field canvas supports keyboard angle control", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.ok(html.includes('tabindex="0"'));
+  assert.ok(html.includes('role="img"'));
+  assert.ok(html.includes("ArrowLeft"));
+  assert.ok(html.includes("ArrowRight"));
+  assert.ok(html.includes("drawSamplesChart()"));
+});
+`;
   await writeFile(mobileTestPath, mobileTests);
 }
 
