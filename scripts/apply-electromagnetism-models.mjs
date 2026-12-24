@@ -323,7 +323,7 @@ const inductionModel = `
  */
 export function inducedEmfFromFluxChange(turns, initialFluxWeber, finalFluxWeber, deltaTimeSeconds) {
   if (![turns, initialFluxWeber, finalFluxWeber, deltaTimeSeconds].every(Number.isFinite)
-    || !Number.isInteger(turns) || turns < 1 || !(deltaTimeSeconds > 0)) {
+    || !Number.isSafeInteger(turns) || turns < 1 || !(deltaTimeSeconds > 0)) {
     throw new RangeError("Turns must be a positive integer and flux/time values must be finite with positive time");
   }
   const fluxChange = finalFluxWeber - initialFluxWeber;
@@ -437,5 +437,17 @@ test("Faraday-Lenz calculation avoids intermediate overflow when the final emf i
   await writeFile(testPath, tests);
 }
 console.log("Added Faraday-Lenz induction calculator and regression coverage.");
+
+
+if (!tests.includes("Faraday-Lenz model rejects unsafe integer turn counts")) {
+  tests += `
+test("Faraday-Lenz model rejects unsafe integer turn counts", async () => {
+  const { inducedEmfFromFluxChange } = await import("../src/magnetic-field.js");
+  assert.throws(() => inducedEmfFromFluxChange(Number.MAX_SAFE_INTEGER + 1, 0, 0.01, 1), RangeError);
+  assert.equal(inducedEmfFromFluxChange(Number.MAX_SAFE_INTEGER, 0, 0, 1), 0);
+});
+`;
+  await writeFile(testPath, tests);
+}
 
 console.log("Added straight-wire and finite-solenoid axial teaching models with regression tests.");
