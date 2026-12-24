@@ -6,7 +6,7 @@ Updated: 2026-12-24 (JST)
 
 - Added a generated regression test in scripts/apply-lorentz-force-experiment.mjs asserting the classical magnetic force q(v × B) is perpendicular to both velocity and magnetic flux density, within floating-point tolerance.
 - Commit: 9b1f9b72a72d818f756e2e6da8de57ccdb7b72b9 on feature/electromagnetism-model-build-fix.
-- Android workflow [51568234244](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51568234244) reached successful source patching, test/Web build step, and debug APK build. The artifact was created and is listed as [17759743235](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51568234244/artifacts/17759743235), 1,142,226 bytes, archive SHA-256 ecf760ceee898ef8530923aef98306b30688e707a2fdb95d7794c1a5ec1a4a2c. The workflow was still completing artifact upload/cleanup at the last check; do not label the overall run completed until GitHub reports its final conclusion.
+- Android workflow [51568234244](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51568234244) completed successfully: patch application, npm test (47 passing checks), npm run build, Android debug APK build, and artifact upload all passed. The artifact is listed as [17759743235](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51568234244/artifacts/17759743235), 1,142,226 bytes, archive SHA-256 ecf760ceee898ef8530923aef98306b30688e707a2fdb95d7794c1a5ec1a4a2c. No physical-device installation or interaction test was performed.
 - No physical-device installation or interactive test was performed. The model remains a classical point-charge, uniform-field calculation and omits electric force and relativistic effects.
 
 # Physics Lab development status
