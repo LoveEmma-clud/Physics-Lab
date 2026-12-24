@@ -82,7 +82,7 @@ const updateLorentzReadout = () => {
   ["Vx", "Vy", "Vz"].forEach(axis => document.getElementById("lorentz" + axis + "Value").textContent = lorentzValue(axis).toFixed(1) + " × 10⁶ m/s");
   ["Bx", "By", "Bz"].forEach(axis => document.getElementById("lorentz" + axis + "Value").textContent = lorentzValue(axis).toFixed(1) + " mT");
   document.getElementById("lorentzMagnitude").textContent = magnitude.toFixed(3) + " μN";
-  document.getElementById("lorentzVector").textContent = `(${(force.x * 1e6).toFixed(3)}, ${(force.y * 1e6).toFixed(3)}, ${(force.z * 1e6).toFixed(3)}) μN`;
+  document.getElementById("lorentzVector").textContent = "(" + (force.x * 1e6).toFixed(3) + ", " + (force.y * 1e6).toFixed(3) + ", " + (force.z * 1e6).toFixed(3) + ") μN";
 };
 ["Charge", "Vx", "Vy", "Vz", "Bx", "By", "Bz"].forEach(axis => {
   document.getElementById("lorentz" + axis).addEventListener("input", updateLorentzReadout);
