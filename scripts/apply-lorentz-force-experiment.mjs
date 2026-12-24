@@ -130,7 +130,7 @@ test("invalid inputs and overflow fail explicitly", () => {
 test("Android page wires the Lorentz calculator to labelled controls and live readouts", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   for (const id of ["lorentzExperimentPanel", "lorentzCharge", "lorentzVx", "lorentzVy", "lorentzVz", "lorentzBx", "lorentzBy", "lorentzBz", "lorentzMagnitude", "lorentzVector"]) {
-    assert.ok(html.includes(`id="${id}"`), `missing ${id}`);
+    assert.ok(html.includes("id=\"" + id + "\""), "missing " + id);
   }
   assert.ok(html.includes("updateLorentzReadout"));
   assert.ok(html.includes("不包含电场力"));
