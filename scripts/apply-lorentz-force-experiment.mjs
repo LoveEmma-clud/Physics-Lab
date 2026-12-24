@@ -123,6 +123,16 @@ test("force magnitude matches |q|vB for perpendicular vectors", () => {
   assert.ok(Math.abs(vectorMagnitude3(force) - 1.6e-14) < 1e-26);
 });
 
+test("magnetic Lorentz force is perpendicular to both velocity and field", () => {
+  const velocity = [2, -3, 4];
+  const magneticField = [0.2, 0.5, -0.1];
+  const force = lorentzMagneticForce(1.25, velocity, magneticField);
+  const dotVelocity = force.x * velocity[0] + force.y * velocity[1] + force.z * velocity[2];
+  const dotField = force.x * magneticField[0] + force.y * magneticField[1] + force.z * magneticField[2];
+  assert.ok(Math.abs(dotVelocity) < 1e-12, "magnetic force must be perpendicular to velocity");
+  assert.ok(Math.abs(dotField) < 1e-12, "magnetic force must be perpendicular to magnetic field");
+});
+
 test("invalid inputs and overflow fail explicitly", () => {
   assert.throws(() => lorentzMagneticForce(1, [1, 2], [1, 2, 3]), TypeError);
   assert.throws(() => lorentzMagneticForce(Infinity, [1, 2, 3], [1, 2, 3]), TypeError);
