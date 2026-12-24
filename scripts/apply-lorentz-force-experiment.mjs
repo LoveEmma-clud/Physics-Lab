@@ -32,7 +32,9 @@ export function vectorMagnitude3(vector) {
   if (!vector || ![vector.x, vector.y, vector.z].every(Number.isFinite)) {
     throw new TypeError("force vector must contain finite x, y and z components");
   }
-  return Math.hypot(vector.x, vector.y, vector.z);
+  const magnitude = Math.hypot(vector.x, vector.y, vector.z);
+  if (!Number.isFinite(magnitude)) throw new RangeError("Vector magnitude exceeds finite numeric range");
+  return magnitude;
 }
 `;
 await writeFile(new URL("lorentz-force.js", srcDir), model);
@@ -125,6 +127,10 @@ test("invalid inputs and overflow fail explicitly", () => {
   assert.throws(() => lorentzMagneticForce(1, [1, 2], [1, 2, 3]), TypeError);
   assert.throws(() => lorentzMagneticForce(Infinity, [1, 2, 3], [1, 2, 3]), TypeError);
   assert.throws(() => lorentzMagneticForce(Number.MAX_VALUE, [1e100, 1e100, 1e100], [1e100, -1e100, 1e100]), RangeError);
+});
+
+test("vector magnitude rejects an unrepresentable finite-component norm", () => {
+  assert.throws(() => vectorMagnitude3({ x: Number.MAX_VALUE, y: Number.MAX_VALUE, z: 0 }), RangeError);
 });
 
 test("Android page wires the Lorentz calculator to labelled controls and live readouts", async () => {
