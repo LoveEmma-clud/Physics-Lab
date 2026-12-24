@@ -1,6 +1,6 @@
 # Physics Lab development status
 
-Updated: 2026-12-22 (JST)
+Updated: 2026-12-24 (JST)
 
 ## 2026-12-22 — straight-wire model regression coverage
 
@@ -181,3 +181,14 @@ Working branch: `main`
 - Android workflow [#52](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51194270808) completed successfully on commit `fba55e970a0d5a8c17a28e6e5c19ce62cf76e288`: all 37 tests passed, the Web build passed, the Android debug APK built, and the artifact uploaded. Artifact `17603049178`, 1,140,523 bytes; archive digest SHA-256 `e55dd88d2af5f54db2d7d7e949d031add0f5747d4e5cd0e6430216fc7a32d5f0`.
 - Follow-up model commit `c20b307b04f528ed8b38072a0daf55681f0821d2` canonicalizes unchanged-flux induced emf to positive zero and rejects overflow in the flux difference as well as the final emf. Its Android workflow [#53](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51194426459) was still running at this status update; no artifact from #53 is claimed.
 - The induction calculation is an average emf from per-turn flux change over a finite interval, with SI units (Wb, s, V); it does not model circuit resistance, inductance, or load response.
+
+
+## 2026-12-24 — Lorentz-force experiment integrated into Android build
+
+- Added `scripts/apply-lorentz-force-experiment.mjs` on `feature/electromagnetism-model-build-fix`. The Android source-patch workflow now injects a separate three-dimensional SI module `src/lorentz-force.js`, a live Lorentz-force calculator panel, labelled charge/velocity/magnetic-field controls, and force-vector/magnitude readouts.
+- The model computes only the classical magnetic term `F = q(v × B)`; it explicitly does not claim electric-field force, relativistic dynamics, radiation, or particle trajectory integration. The panel displays q in nC, velocity in 10⁶ m/s, B in mT, and force in μN.
+- Updated `.github/workflows/build-apk.yml` to run the new patcher and package `dist/src/lorentz-force.js` into Android WebView assets.
+- Two early CI attempts exposed nested-template quoting defects in the patcher (run #59, 5af37bc...) and generated UI test (run #60, 264ac97...). Corrected the generator and reran. Fix commits: `264ac97e563e523bdc6638644798ab16830fe079` and `157522f60332a3db9b5b62047bf1d74ce73cf374`; final quote correction: `187cbcf8292294903d01930db4c85a67d91e1b4d`.
+- Android workflow [#62](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51524933193) completed successfully on `187cbcf8292294903d01930db4c85a67d91e1b4d`: source patching, `npm test` (45/45 passed), `npm run build`, Android debug APK build, and artifact upload all passed.
+- Artifact `17742967955` (1,142,190 bytes; archive digest `b459c69a3bf7587390a4add2ee59a62ed29ed14328a1a1a23163bd8d2706302d`) was downloaded and inspected. The APK contains `assets/index.html`, `assets/src/magnetic-field.js`, and `assets/src/lorentz-force.js`; the packaged HTML contains the Lorentz calculator panel and controls. APK SHA-256: `a075728a146700be0cdb818a72d31e7342fee908f91ce957f392304c37fab8b1`.
+- This confirms automated tests, Web build, Android compilation, artifact upload, and packaged asset presence only. No physical-device installation or touch interaction was performed. The magnetic dipole visualization remains a dimensionless 2D teaching projection; the straight-wire, finite-solenoid, Faraday–Lenz, and Lorentz models retain their documented idealizations.
