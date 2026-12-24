@@ -2,6 +2,17 @@
 
 Updated: 2026-12-24 (JST)
 
+## 2026-12-24 — Lorentz-force numeric-range guard
+
+- Hardened the generated vectorMagnitude3 helper in scripts/apply-lorentz-force-experiment.mjs: it now rejects a non-finite Math.hypot result with RangeError rather than allowing an infinite magnitude to reach the experiment readout when finite components have an unrepresentable norm.
+- Added a regression test using finite components near Number.MAX_VALUE.
+- Commit: 83b457057fe3ffb47d12cd7c6e219d65f9603672 on feature/electromagnetism-model-build-fix.
+- GitHub Actions run [51567914073](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51567914073) completed successfully: patch application, npm test (46 passing checks), npm run build, Android debug APK build, and artifact upload all passed.
+- Artifact [17759443653](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51567914073/artifacts/17759443653) (Physics-Lab-Android-Test-APK) is 1,142,226 bytes; archive SHA-256 52fef56702da1cce483eb90fcd77a895c66fb9b7a3bb36d9bac3cf4461535af4.
+- Automated source/build/package verification only; no physical-device installation or interaction test was performed. The Lorentz model calculates classical magnetic force q(v × B) for a point charge in a uniform field; electric-field force and relativistic effects are omitted.
+
+Updated: 2026-12-24 (JST)
+
 ## 2026-12-22 — straight-wire model regression coverage
 
 - Extended `scripts/apply-electromagnetism-models.mjs` with two idempotent tests for the existing ideal infinite straight-wire model: inverse-distance scaling outside its softened core and zero field at zero current.
