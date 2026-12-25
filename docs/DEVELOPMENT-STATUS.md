@@ -1,3 +1,11 @@
+## 2026-12-26 — magnetic-field scaling and symmetry regression coverage
+
+- Added an idempotent generated-test patch, `scripts/apply-magnetic-field-regressions.mjs`, and wired it into the Android build workflow.
+- Added three regression checks: straight-wire field scales linearly and reverses with signed current; finite-solenoid axial field scales linearly with signed current; and the axial field is even about the solenoid centre.
+- GitHub Actions run [#51867043682](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51867043682) succeeded. The generated project reported 51/51 passing tests, Web build passed, Gradle `assembleDebug` passed, and APK artifact upload succeeded.
+- Android test APK artifact [17879849445](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51867043682/artifacts/17879849445), 1,142,324 bytes; uploaded ZIP SHA-256 `b5ee7ad3cc2e79ead31fb5fe18052f800dd1fb98368913e97a5f2be836694437`. Code commit triggering the run: `b2194370843711f121183c349ee55d71c919e903`; workflow wiring commit: `1089d0506c31a71c457c2cacf30deb9c0aaf2ca4`.
+- Automated tests/build/artifact verification only; no physical-device install or interaction was performed. Models remain idealised 2D teaching models, not full 3D/FEM simulation.
+
 ## 2026-12-25 — straight-wire field vector regression and APK rebuild
 
 - Added generated regression coverage in `scripts/apply-electromagnetism-models.mjs` for the straight-wire field being tangent to circles around the conductor at four arbitrary points, including the regularized-core magnitude.
