@@ -1,3 +1,9 @@
+## 2026-12-26 — workflow-triggered APK rebuild confirmation
+
+- After wiring the generated magnetic-field regression patch into the workflow, the workflow-file push also triggered Android workflow [#51867045892](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51867045892), which completed successfully.
+- The workflow again passed patch application, npm tests, Web build, Gradle debug APK build, and artifact upload. APK artifact [17880431833](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51867045892/artifacts/17880431833), 1,142,322 bytes; uploaded ZIP SHA-256 `99c207e0c76ed056b7cb4c1fba66254caa2dd0cce0c0a32026900294227db81d`.
+- Automated build/artifact verification only; no physical-device install or interaction was performed.
+
 ## 2026-12-26 — magnetic-field scaling and symmetry regression coverage
 
 - Added an idempotent generated-test patch, `scripts/apply-magnetic-field-regressions.mjs`, and wired it into the Android build workflow.
