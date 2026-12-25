@@ -41,6 +41,7 @@ jobs:
           node scripts/apply-responsive-fixes.mjs
           node scripts/apply-electromagnetism-models.mjs
           node scripts/apply-lorentz-force-experiment.mjs
+          node scripts/apply-projectile-motion-experiment.mjs
       - name: Test and build web assets
         working-directory: physics-lab
         run: |
@@ -50,6 +51,7 @@ jobs:
           cp dist/index.html android/app/src/main/assets/index.html
           cp dist/src/magnetic-field.js android/app/src/main/assets/src/magnetic-field.js
           cp dist/src/lorentz-force.js android/app/src/main/assets/src/lorentz-force.js
+          cp dist/src/projectile-motion.js android/app/src/main/assets/src/projectile-motion.js
       - name: Build debug APK
         working-directory: physics-lab/android
         run: gradle assembleDebug
