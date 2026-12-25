@@ -488,7 +488,8 @@ test("straight-wire field is tangent to circles centred on the conductor", async
     const field = straightWireField(x, y, 3, 4 * Math.PI * 1e-7, 1e-3);
     const radialDotField = x * field.x + y * field.y;
     const radius = Math.hypot(x, y);
-    const expectedMagnitude = (4 * Math.PI * 1e-7 / (2 * Math.PI)) * (3 / radius);
+    const coreRadius = 1e-3;
+    const expectedMagnitude = (4 * Math.PI * 1e-7 / (2 * Math.PI)) * (3 * radius / (radius * radius + coreRadius * coreRadius));
     assert.ok(Math.abs(radialDotField) <= expectedMagnitude * radius * 1e-12);
     assert.ok(Math.abs(Math.hypot(field.x, field.y) - expectedMagnitude) <= expectedMagnitude * 1e-12);
   }
