@@ -1,3 +1,11 @@
+## 2026-12-25 — straight-wire signed-zero regression and Android rebuild
+
+- Added generated regression coverage for the straight-wire right-hand rule, current reversal, linear current scaling, and the regularized conductor-axis limit in `scripts/apply-electromagnetism-models.mjs`. Initial workflow #66 exposed JavaScript negative zero (`-0`) in the mathematically zero x-component; the strict test correctly failed rather than masking the result.
+- Fixed the generated model to canonicalize zero-valued vector components to positive zero after finite-value validation. Fix commit: `055673867463d179154af6885803bf5ba01be825`; preceding test commit: `2ff4eae1c20c4037514d9a5b375704c9e691fa67`.
+- Android workflow [#67](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51740631337) passed: 50/50 tests, static Web build, Gradle Android debug APK build, and artifact upload. Artifact [17830504012](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51740631337/artifacts/17830504012), 1,142,325 bytes; archive SHA-256 `854aac3a212f12c6524566b535b55e07f20317e2cfb33d0a19582956eb460bdb`.
+- The preceding run [#66](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51740499350) failed 2 newly added strict-zero assertions (48/50 passed); this failure led directly to the model correction above. The follow-up #67 is green.
+- Automated model/build verification only. No physical-device install/interaction was performed. The straight-wire model remains an ideal infinite-wire 2D cross-section with a regularized core; the solenoid remains an on-axis approximation, not a full 3D solver.
+
 # Physics Lab development status
 
 Updated: 2026-12-24 (JST)
