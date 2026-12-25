@@ -450,4 +450,29 @@ test("Faraday-Lenz model rejects unsafe integer turn counts", async () => {
   await writeFile(testPath, tests);
 }
 
+
+if (!tests.includes("straight-wire field follows the right-hand rule and scales with current")) {
+  tests += `
+test("straight-wire field follows the right-hand rule and scales with current", async () => {
+  const { straightWireField } = await import("../src/magnetic-field.js");
+  const forward = straightWireField(0.05, 0, 2);
+  const reversed = straightWireField(0.05, 0, -2);
+  const doubled = straightWireField(0.05, 0, 4);
+  assert.ok(forward.y > 0, "positive current along +Z must produce +Y field at +X");
+  assert.ok(reversed.y < 0, "reversing current must reverse the field direction");
+  assert.ok(Math.abs(doubled.y - 2 * forward.y) <= Math.abs(forward.y) * 1e-12);
+  assert.equal(forward.x, 0);
+});
+
+test("straight-wire field remains finite at the regularized conductor axis", async () => {
+  const { straightWireField } = await import("../src/magnetic-field.js");
+  const onAxis = straightWireField(0, 0, 5);
+  assert.ok(Number.isFinite(onAxis.x) && Number.isFinite(onAxis.y));
+  assert.equal(onAxis.x, 0);
+  assert.equal(onAxis.y, 0);
+});
+`;
+  await writeFile(testPath, tests);
+}
+
 console.log("Added straight-wire and finite-solenoid axial teaching models with regression tests.");
