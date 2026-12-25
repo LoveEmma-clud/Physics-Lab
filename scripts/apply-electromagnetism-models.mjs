@@ -477,3 +477,23 @@ test("straight-wire field remains finite at the regularized conductor axis", asy
 }
 
 console.log("Added straight-wire and finite-solenoid axial teaching models with regression tests.");
+
+if (!tests.includes("straight-wire field is tangent to circles centred on the conductor")) {
+  tests += `
+
+test("straight-wire field is tangent to circles centred on the conductor", async () => {
+  const { straightWireField } = await import("../src/magnetic-field.js");
+  const samples = [[0.3, 0.4], [-0.6, 0.2], [-0.25, -0.75], [0.8, -0.1]];
+  for (const [x, y] of samples) {
+    const field = straightWireField(x, y, 3, 4 * Math.PI * 1e-7, 1e-3);
+    const radialDotField = x * field.x + y * field.y;
+    const radius = Math.hypot(x, y);
+    const expectedMagnitude = (4 * Math.PI * 1e-7 / (2 * Math.PI)) * (3 / radius);
+    assert.ok(Math.abs(radialDotField) <= expectedMagnitude * radius * 1e-12);
+    assert.ok(Math.abs(Math.hypot(field.x, field.y) - expectedMagnitude) <= expectedMagnitude * 1e-12);
+  }
+});
+`;
+  await writeFile(testPath, tests);
+}
+
