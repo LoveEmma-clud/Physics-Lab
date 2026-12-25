@@ -1,3 +1,11 @@
+## 2026-12-25 — straight-wire field vector regression and APK rebuild
+
+- Added generated regression coverage in `scripts/apply-electromagnetism-models.mjs` for the straight-wire field being tangent to circles around the conductor at four arbitrary points, including the regularized-core magnitude.
+- The first run (#68) correctly caught an incorrect expected-magnitude expression in the new test: the ideal formula had omitted the configured 1 mm softened core. Corrected the analytic expectation to include the regularization; no production model behavior was changed for this test correction.
+- Android workflow [#69](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51773887034) passed: 51/51 tests, web build, Gradle debug APK build, and artifact upload.
+- APK artifact [17843418726](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51773887034/artifacts/17843418726), 1,142,327 bytes. Working branch commit: `ee034a186dd53d890d16aa661c4a963098aece12`.
+- Automated test/build/package verification only; no physical-device install or interaction was performed. Straight-wire remains an ideal infinite-wire 2D cross-section with a regularized core; the solenoid remains an on-axis approximation, not a full 3D solver.
+
 ## 2026-12-25 — straight-wire signed-zero regression and Android rebuild
 
 - Added generated regression coverage for the straight-wire right-hand rule, current reversal, linear current scaling, and the regularized conductor-axis limit in `scripts/apply-electromagnetism-models.mjs`. Initial workflow #66 exposed JavaScript negative zero (`-0`) in the mathematically zero x-component; the strict test correctly failed rather than masking the result.
