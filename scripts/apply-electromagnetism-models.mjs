@@ -14,9 +14,10 @@ export function straightWireField(x, y, currentAmpere = 1, permeability = 4 * Ma
   }
   const radius = Math.hypot(x, y, coreRadiusMeters);
   const magnitude = (permeability / (2 * Math.PI)) * (currentAmpere / radius);
-  const result = { x: (-y / radius) * magnitude, y: (x / radius) * magnitude };
-  if (![result.x, result.y].every(Number.isFinite)) throw new RangeError("Wire field exceeds numeric range");
-  return result;
+  const raw = { x: (-y / radius) * magnitude, y: (x / radius) * magnitude };
+  if (![raw.x, raw.y].every(Number.isFinite)) throw new RangeError("Wire field exceeds numeric range");
+  // Canonicalize signed zero so the exact conductor-axis limit is stable for UI and exports.
+  return { x: raw.x === 0 ? 0 : raw.x, y: raw.y === 0 ? 0 : raw.y };
 }
 
 /** Finite thin-solenoid field on its central axis only; not an off-axis 3D solution. */
