@@ -152,7 +152,24 @@ test("Android page wires the Lorentz calculator to labelled controls and live re
   assert.ok(html.includes("不包含电场力"));
   assert.ok(html.includes('aria-live="polite"'));
 });
-`;
+
+test("magnetic-field reversal reverses every Lorentz-force component", () => {
+  const velocity = [1.5, -2, 0.75];
+  const field = [0.2, 0.1, -0.4];
+  const forward = lorentzMagneticForce(2.5, velocity, field);
+  const reversed = lorentzMagneticForce(2.5, velocity, field.map(value => -value));
+  for (const axis of ["x", "y", "z"]) assert.equal(reversed[axis], -forward[axis]);
+});
+
+test("Lorentz-force magnitude scales linearly with charge and magnetic-field strength", () => {
+  const velocity = [3, -1, 2];
+  const field = [0.25, 0.5, -0.75];
+  const base = vectorMagnitude3(lorentzMagneticForce(2, velocity, field));
+  const doubledCharge = vectorMagnitude3(lorentzMagneticForce(4, velocity, field));
+  const doubledField = vectorMagnitude3(lorentzMagneticForce(2, velocity, field.map(value => 2 * value)));
+  assert.ok(Math.abs(doubledCharge - 2 * base) <= Math.max(1, base) * 1e-12);
+  assert.ok(Math.abs(doubledField - 2 * base) <= Math.max(1, base) * 1e-12);
+});
 const testPath = new URL("lorentz-force.test.js", testDir);
 try {
   await readFile(testPath, "utf8");
