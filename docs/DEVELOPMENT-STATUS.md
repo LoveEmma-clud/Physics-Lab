@@ -253,3 +253,11 @@ Working branch: `main`
 - Code commit: `1da2702c9de4b4bddff7ad81b911ea72cb24a0cc` on `feature/electromagnetism-model-build-fix`.
 - Android workflow [51686492263](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51686492263) completed successfully: patch application, `npm test` (48/48 checks), `npm run build`, Android debug APK build, and artifact upload passed. Artifact [17809630488](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51686492263/artifacts/17809630488), 1,142,230 bytes; archive SHA-256 `d7a3532b0fbbb9e3410d2ee54b633d8a90303f8813f4e7188be73263c341da50`.
 - Model remains an average Faraday–Lenz teaching calculation with uniform per-turn flux assumption; no full circuit response or 3D field simulation is implied. No physical-device test was performed.
+
+
+## 2026-12-26 — Lorentz-force reversal and scaling regression verification
+
+- Added generated regression checks for magnetic-field reversal (all three force components reverse) and linear magnitude scaling with charge and magnetic-field strength.
+- Initial test-script edit omitted the closing template-literal delimiter; the first Actions run [#74](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51907099147) correctly failed during the patch step before any Web build or APK was produced. Corrected the template boundary in commit `9806247a0ba3c0a096b82b44cdfa4cc7c42ffdc2`.
+- Corrected Android workflow [#75](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51907200057) completed successfully: patch application, Node regression tests, static Web build, Gradle `assembleDebug`, and artifact upload all passed. APK artifact [17895908543](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51907200057/artifacts/17895908543), 1,142,324 bytes; uploaded artifact ZIP SHA-256 `eed853cae01d415d7737891a82306c970e7f8b77cab90cf4c540d247fb5ad931`.
+- Automated build/package validation only; no physical-device installation or interactive test was performed. The Lorentz model remains the classical magnetic term `q(v × B)` in a uniform field, omitting electric-force and relativistic effects.
