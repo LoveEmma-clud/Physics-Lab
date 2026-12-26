@@ -2,7 +2,7 @@
 
 - Added `scripts/apply-magnetic-field-geometry-regressions.mjs` and wired it into the Android build workflow.
 - Added generated tests asserting that the ideal straight-wire field is perpendicular to the radial displacement in all four quadrants and that its magnitude is rotationally invariant at equal radius.
-- Android workflow [#78](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52023943635) completed successfully: generated test patch, Node tests, Web build, Gradle debug APK build, and artifact upload all passed.
+- Android workflow [#79](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52023943635) completed successfully: generated test patch, Node tests, Web build, Gradle debug APK build, and artifact upload all passed.
 - Android test APK artifact [17942065859](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52023943635/artifacts/17942065859), 1,142,321 bytes.
 - Automated mathematical/build validation only. No physical-device install or interaction was performed. The straight-wire and finite-solenoid calculations remain idealized teaching models with the limitations documented in the experiment UI.
 
