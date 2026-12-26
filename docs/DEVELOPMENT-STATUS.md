@@ -1,3 +1,11 @@
+## 2026-12-26 — Lorentz-force signed-component and scaling regressions
+
+- Added `scripts/apply-lorentz-force-regressions.mjs`, an idempotent generated-test patch that adds exact signed-component coverage for a non-axis-aligned vector, zero-charge/zero-field behavior, and linear velocity scaling.
+- Wired the regression patch into `.github/workflows/build-apk.yml` after the Lorentz model/test generator and before the remaining magnetic-field regressions.
+- Validation run [#51933068459](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51933068459) completed successfully on workflow commit `d5da8f0fcc39c87b82818a969f82354e2d150fac`: 59/59 Node tests passed, `npm run build` passed, Gradle `assembleDebug` passed, and artifact upload succeeded.
+- Android APK artifact [17905064658](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51933068459/artifacts/17905064658), 1,142,326 bytes; uploaded archive SHA-256 `640e66e751682e461ea73ffc89bbf3852f6a25613a4c50b00809440cfb4e1fbb`.
+- This is automated model/build/package validation only. No physical-device install or interaction test was performed. The Lorentz model remains the classical magnetic component `q(v × B)` for a point charge in a uniform field; electric force and relativistic effects are omitted.
+
 ## 2026-12-26 — workflow-triggered APK rebuild confirmation
 
 - After wiring the generated magnetic-field regression patch into the workflow, the workflow-file push also triggered Android workflow [#51867045892](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51867045892), which completed successfully.
