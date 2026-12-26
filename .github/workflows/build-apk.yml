@@ -41,6 +41,7 @@ jobs:
           node scripts/apply-responsive-fixes.mjs
           node scripts/apply-electromagnetism-models.mjs
           node scripts/apply-lorentz-force-experiment.mjs
+          node scripts/apply-lorentz-force-regressions.mjs
           node scripts/apply-magnetic-field-regressions.mjs
       - name: Test and build web assets
         working-directory: physics-lab
