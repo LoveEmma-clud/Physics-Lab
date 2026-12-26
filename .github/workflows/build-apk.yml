@@ -43,6 +43,7 @@ jobs:
           node scripts/apply-lorentz-force-experiment.mjs
           node scripts/apply-lorentz-force-regressions.mjs
           node scripts/apply-magnetic-field-regressions.mjs
+          node scripts/apply-magnetic-field-geometry-regressions.mjs
       - name: Test and build web assets
         working-directory: physics-lab
         run: |
