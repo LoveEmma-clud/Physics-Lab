@@ -170,6 +170,7 @@ test("Lorentz-force magnitude scales linearly with charge and magnetic-field str
   assert.ok(Math.abs(doubledCharge - 2 * base) <= Math.max(1, base) * 1e-12);
   assert.ok(Math.abs(doubledField - 2 * base) <= Math.max(1, base) * 1e-12);
 });
+`;
 const testPath = new URL("lorentz-force.test.js", testDir);
 try {
   await readFile(testPath, "utf8");
