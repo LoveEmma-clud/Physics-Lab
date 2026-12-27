@@ -498,3 +498,27 @@ test("straight-wire field is tangent to circles centred on the conductor", async
   await writeFile(testPath, tests);
 }
 
+
+
+if (!tests.includes("finite-solenoid central field converges to the long-solenoid limit")) {
+  tests += `
+
+test("finite-solenoid central field converges to the long-solenoid limit", async () => {
+  const { finiteSolenoidAxisField } = await import("../src/magnetic-field.js");
+  const mu0 = 4 * Math.PI * 1e-7;
+  const turnsPerMetre = 1200;
+  const current = 1.5;
+  const longCoil = finiteSolenoidAxisField(0, 0.01, 100, turnsPerMetre, current);
+  const infiniteLimit = mu0 * turnsPerMetre * current;
+  assert.ok(longCoil > 0);
+  assert.ok(Math.abs(longCoil - infiniteLimit) / infiniteLimit < 1e-6);
+});
+
+test("zero turns or zero current produces zero finite-solenoid field", async () => {
+  const { finiteSolenoidAxisField } = await import("../src/magnetic-field.js");
+  assert.equal(finiteSolenoidAxisField(0, 0.02, 0.2, 0, 3), 0);
+  assert.equal(finiteSolenoidAxisField(0, 0.02, 0.2, 1000, 0), 0);
+});
+`;
+  await writeFile(testPath, tests);
+}
