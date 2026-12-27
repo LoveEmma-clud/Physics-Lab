@@ -239,3 +239,11 @@ Working branch: `main`
 - Code commit: `1da2702c9de4b4bddff7ad81b911ea72cb24a0cc` on `feature/electromagnetism-model-build-fix`.
 - Android workflow [51686492263](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51686492263) completed successfully: patch application, `npm test` (48/48 checks), `npm run build`, Android debug APK build, and artifact upload passed. Artifact [17809630488](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51686492263/artifacts/17809630488), 1,142,230 bytes; archive SHA-256 `d7a3532b0fbbb9e3410d2ee54b633d8a90303f8813f4e7188be73263c341da50`.
 - Model remains an average Faraday–Lenz teaching calculation with uniform per-turn flux assumption; no full circuit response or 3D field simulation is implied. No physical-device test was performed.
+
+## 2026-12-27 — projectile numerical-boundary regression coverage
+
+- Extended the generated projectile-motion regression suite with two boundary cases: finite inputs whose derived position/range overflow the numeric range must raise RangeError, and a near-vertical downward launch from a very small positive height must retain a finite positive landing time using the stable landing-time expression.
+- Updated scripts/apply-projectile-motion-experiment.mjs on feature/mechanics-projectile-motion; code/test commit: bda173bad95a076f00e19097c92d5a9318696966.
+- Android workflow [#81](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52096197850) completed successfully on this commit: patch application, npm test (60/60 passed), npm run build, Gradle debug APK build, and artifact upload all succeeded.
+- Android test APK artifact [17970403248](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52096197850/artifacts/17970403248), 1,144,613 bytes; uploaded ZIP digest sha256:797462c5138d8f50e22584b9f9a0f955f572cc7161b1bc148201e89964811785.
+- The model remains an ideal constant-gravity, no-air-resistance projectile model with SI units. The Draft PR remains unmerged; no default-branch change or deployment occurred. CI and artifact creation do not imply physical-device installation or interaction testing.
