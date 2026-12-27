@@ -1,3 +1,11 @@
+## 2026-12-27 — finite-solenoid limiting-case regressions
+
+- Extended `scripts/apply-electromagnetism-models.mjs` with generated regression checks that the finite-solenoid central-axis field converges to the long-solenoid limit in SI units, and that zero turn density or zero current yields zero field.
+- Test-generator commit: `f6c6d7f278d6fccbee0edf4cb800f20748b6ade6` on `feature/electromagnetism-model-build-fix`.
+- Android workflow [#80](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52071344970) completed successfully: patch application, Node tests, Web build, Gradle debug APK build, and artifact upload all passed.
+- Android test APK artifact [17960512671](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52071344970/artifacts/17960512671), 1,142,324 bytes; uploaded artifact digest `sha256:fc336b72a32a7c351045e2c270ffcbb6a95703bbf4626372dd18a5b85284a822`.
+- Automated mathematical/build/package validation only; no physical-device install or interaction was performed. The straight-wire model remains an ideal infinite-wire 2D cross-section with a softened core; the finite-solenoid model is axial-only, not a full 3D/FEM simulation.
+
 ## 2026-12-27 — straight-wire magnetic-field geometry invariants
 
 - Added `scripts/apply-magnetic-field-geometry-regressions.mjs` and wired it into the Android build workflow.
