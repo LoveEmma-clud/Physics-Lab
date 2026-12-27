@@ -247,3 +247,11 @@ Working branch: `main`
 - Android workflow [#81](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52096197850) completed successfully on this commit: patch application, npm test (60/60 passed), npm run build, Gradle debug APK build, and artifact upload all succeeded.
 - Android test APK artifact [17970403248](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52096197850/artifacts/17970403248), 1,144,613 bytes; uploaded ZIP digest sha256:797462c5138d8f50e22584b9f9a0f955f572cc7161b1bc148201e89964811785.
 - The model remains an ideal constant-gravity, no-air-resistance projectile model with SI units. The Draft PR remains unmerged; no default-branch change or deployment occurred. CI and artifact creation do not imply physical-device installation or interaction testing.
+
+## 2026-12-27 — overflow-safe projectile landing time
+
+- Reworked the downward-launch landing-time expression to avoid overflow in the intermediate denominator for very large finite downward velocity. The positive-vertical-velocity branch now divides the terms separately before summing, so a representable final time is not lost to an overflowing intermediate sum.
+- Added a regression using a near-vertical downward launch with a finite speed of 1e308 m/s and a positive initial height; it verifies the computed landing time remains finite and nonzero rather than collapsing to zero.
+- Code/test commit: 255e31974d8eae8488c9ba2f79405083fcb33cee on feature/mechanics-projectile-motion.
+- Android workflow [#82](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52096486321) completed successfully: npm test 61/61 passed, npm run build passed, Gradle debug APK build passed, and artifact upload succeeded. APK artifact [17970782304](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52096486321/artifacts/17970782304), 1,144,623 bytes; ZIP digest sha256:f12d00c8df6c5d23d1798faac4060709284d7919851e17953127adfae9ce2bfb.
+- The experiment remains an ideal constant-gravity, no-air-resistance teaching model. This CI result does not imply physical-device installation or measurement-grade simulation.
