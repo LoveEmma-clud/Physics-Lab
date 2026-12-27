@@ -35,8 +35,8 @@ export function projectileSummary(initialSpeedMps, angleDegrees, initialHeightMe
   const vy = initialSpeedMps * Math.sin(angle);
   const discriminantRoot = Math.hypot(vy, Math.sqrt(2 * gravityMps2 * initialHeightMeters));
   const flightTime = vy < 0 && initialHeightMeters > 0
-    ? (2 * initialHeightMeters) / (discriminantRoot - vy)
-    : (vy + discriminantRoot) / gravityMps2;
+    ? initialHeightMeters / (discriminantRoot / 2 - vy / 2)
+    : vy / gravityMps2 + discriminantRoot / gravityMps2;
   const maxHeight = initialHeightMeters + Math.max(0, vy) ** 2 / (2 * gravityMps2);
   const range = vx * flightTime;
   if (![flightTime, maxHeight, range].every(Number.isFinite)) throw new RangeError("Projectile summary exceeds numeric range");
@@ -199,6 +199,12 @@ test("downward landing-time calculation remains stable for a very small positive
   const expected = (2 * 1e-8) / (Math.hypot(100 * Math.sin(-89 * Math.PI / 180), Math.sqrt(2 * 9.81 * 1e-8)) - 100 * Math.sin(-89 * Math.PI / 180));
   assert.ok(Number.isFinite(summary.flightTime) && summary.flightTime > 0);
   assert.ok(Math.abs(summary.flightTime - expected) <= expected * 1e-12);
+});
+
+test("extreme downward launch retains a nonzero landing time without denominator overflow", () => {
+  const summary = projectileSummary(1e308, -90, 1, 9.81);
+  assert.ok(summary.flightTime > 0 && Number.isFinite(summary.flightTime));
+  assert.ok(Math.abs(summary.flightTime / 1e-308 - 1) < 1e-12);
 });
 
 test("Android page exposes accessible live projectile controls and graph", async () => {
