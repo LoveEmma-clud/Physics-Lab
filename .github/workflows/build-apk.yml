@@ -42,6 +42,7 @@ jobs:
           node scripts/apply-electromagnetism-models.mjs
           node scripts/apply-lorentz-force-experiment.mjs
           node scripts/apply-projectile-motion-experiment.mjs
+          node scripts/apply-model-assumption-tests.mjs
       - name: Test and build web assets
         working-directory: physics-lab
         run: |
