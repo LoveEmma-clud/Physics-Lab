@@ -189,6 +189,18 @@ test("projectile model rejects invalid parameters and non-finite time", () => {
   assert.throws(() => projectileState(10, 30, 0, 9.81, Infinity), RangeError);
 });
 
+test("projectile model rejects finite inputs whose derived state overflows", () => {
+  assert.throws(() => projectileState(1e308, 0, 0, 9.81, 2), RangeError);
+  assert.throws(() => projectileSummary(1e308, 45, 0, 9.81), RangeError);
+});
+
+test("downward landing-time calculation remains stable for a very small positive height", () => {
+  const summary = projectileSummary(100, -89, 1e-8, 9.81);
+  const expected = (2 * 1e-8) / (Math.hypot(100 * Math.sin(-89 * Math.PI / 180), Math.sqrt(2 * 9.81 * 1e-8)) - 100 * Math.sin(-89 * Math.PI / 180));
+  assert.ok(Number.isFinite(summary.flightTime) && summary.flightTime > 0);
+  assert.ok(Math.abs(summary.flightTime - expected) <= expected * 1e-12);
+});
+
 test("Android page exposes accessible live projectile controls and graph", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   for (const id of ["projectileExperimentPanel", "projectileSpeed", "projectileAngle", "projectileHeight", "projectileGravity", "projectileCanvas", "projectileFlightTime", "projectileRange", "projectileMaxHeight"]) {
