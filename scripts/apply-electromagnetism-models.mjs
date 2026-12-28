@@ -329,8 +329,15 @@ export function inducedEmfFromFluxChange(turns, initialFluxWeber, finalFluxWeber
   }
   const fluxChange = finalFluxWeber - initialFluxWeber;
   if (fluxChange === 0) return 0;
-  const emf = -(fluxChange / deltaTimeSeconds) * turns;
-  if (!Number.isFinite(fluxChange) || !Number.isFinite(emf)) throw new RangeError("Induced emf exceeds numeric range");
+  // Opposite-sign finite flux values can overflow during subtraction even when
+  // dividing by a large elapsed time would produce a representable emf.
+  const fluxChangePerSecond = Number.isFinite(fluxChange)
+    ? fluxChange / deltaTimeSeconds
+    : ((finalFluxWeber / Math.max(Math.abs(initialFluxWeber), Math.abs(finalFluxWeber)))
+      - (initialFluxWeber / Math.max(Math.abs(initialFluxWeber), Math.abs(finalFluxWeber))))
+      * (Math.max(Math.abs(initialFluxWeber), Math.abs(finalFluxWeber)) / deltaTimeSeconds);
+  const emf = -fluxChangePerSecond * turns;
+  if (!Number.isFinite(emf)) throw new RangeError("Induced emf exceeds numeric range");
   return emf;
 }
 `;
@@ -439,6 +446,19 @@ test("Faraday-Lenz calculation avoids intermediate overflow when the final emf i
 }
 console.log("Added Faraday-Lenz induction calculator and regression coverage.");
 
+
+if (!tests.includes("Faraday-Lenz avoids subtraction overflow when the resulting emf is finite")) {
+  tests += `
+
+test("Faraday-Lenz avoids subtraction overflow when the resulting emf is finite", async () => {
+  const { inducedEmfFromFluxChange } = await import("../src/magnetic-field.js");
+  const emf = inducedEmfFromFluxChange(1, -1e308, 1e308, 1e308);
+  assert.equal(emf, -2);
+  assert.ok(Number.isFinite(emf));
+});
+`;
+  await writeFile(testPath, tests);
+}
 
 if (!tests.includes("Faraday-Lenz model rejects unsafe integer turn counts")) {
   tests += `
