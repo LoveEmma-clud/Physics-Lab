@@ -1,3 +1,11 @@
+## 2026-12-28 — straight-wire vector geometry regression verification
+
+- Added idempotent generator `scripts/apply-magnetic-field-vector-invariants.mjs` and wired it into the Android build workflow. It adds tests for arbitrary-point radial/field orthogonality and rotational invariance of field magnitude at equal radius.
+- Generator commit: `856889995a3382316c16ab681b8ffbfba1cc3fe6`; workflow commit: `827e759cbf70068ebbad7ef15e9d50bb89edd83b`, both on `feature/electromagnetism-model-build-fix`.
+- Android workflow [#88](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52274530308) passed: 66/66 Node tests, Web `npm run build`, Gradle `assembleDebug`, and artifact upload.
+- Android test APK artifact [18040932807](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52274530308/artifacts/18040932807), 1,142,458 bytes; digest `sha256:8306037751afe9ae9ffe5ecc54d2679e02fc94e17c72aff4746f669d47e9c7f5`.
+- Model scope remains idealized: the straight-wire experiment is an infinite-wire 2D cross-section with a softened core; the solenoid calculation is an axial-only model, not a full 3D/FEM solver. Automated validation only; no physical-device installation or interaction was performed.
+
 ## 2026-12-27 — finite-solenoid limiting-case regressions
 
 - Extended `scripts/apply-electromagnetism-models.mjs` with generated regression checks that the finite-solenoid central-axis field converges to the long-solenoid limit in SI units, and that zero turn density or zero current yields zero field.
