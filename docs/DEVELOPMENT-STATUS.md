@@ -285,3 +285,10 @@ Working branch: `main`
 - Initial test-script edit omitted the closing template-literal delimiter; the first Actions run [#74](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51907099147) correctly failed during the patch step before any Web build or APK was produced. Corrected the template boundary in commit `9806247a0ba3c0a096b82b44cdfa4cc7c42ffdc2`.
 - Corrected Android workflow [#75](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51907200057) completed successfully: patch application, Node regression tests, static Web build, Gradle `assembleDebug`, and artifact upload all passed. APK artifact [17895908543](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/51907200057/artifacts/17895908543), 1,142,324 bytes; uploaded artifact ZIP SHA-256 `eed853cae01d415d7737891a82306c970e7f8b77cab90cf4c540d247fb5ad931`.
 - Automated build/package validation only; no physical-device installation or interactive test was performed. The Lorentz model remains the classical magnetic term `q(v × B)` in a uniform field, omitting electric-force and relativistic effects.
+
+## 2026-12-28 update — numerically stable Faraday-Lenz calculation
+
+- Hardened the average induced-emf calculation against an intermediate subtraction overflow: opposite-sign finite flux inputs can now be normalized before division by elapsed time when the final voltage remains representable.
+- Added a regression case using finite extreme flux/time values that previously overflowed before the time normalization.
+- Verified on branch `feature/electromagnetism-model-build-fix`, code commit `e0951017e2fae88de1901fe556d56faa4485bb60`: Android workflow [52237311837](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52237311837) passed all 64 Node tests, completed the Web build, built the Android debug APK, and uploaded artifact [18026761269](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52237311837).
+- APK artifact is a CI build only; no physical-device installation or interaction test was performed. No production deployment or backend changes were made.
