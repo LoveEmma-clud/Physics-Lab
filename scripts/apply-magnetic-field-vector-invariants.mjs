@@ -36,3 +36,18 @@ if (!tests.includes("straight-wire magnetic field is perpendicular to radial dis
   await writeFile(testPath, tests);
 }
 console.log("Applied idempotent straight-wire vector geometry regressions.");
+
+if (!tests.includes("finite-solenoid off-centre field preserves signed axial direction")) {
+  tests += `
+
+test("finite-solenoid off-centre field preserves signed axial direction", async () => {
+  const { finiteSolenoidAxisField } = await import("../src/magnetic-field.js");
+  const parameters = [0.13, 0.025, 0.24, 850];
+  const forward = finiteSolenoidAxisField(...parameters, 1.75);
+  const reverse = finiteSolenoidAxisField(...parameters, -1.75);
+  assert.ok(forward > 0 && reverse < 0);
+  assert.ok(Math.abs(forward + reverse) <= Math.abs(forward) * 1e-12 + 1e-18);
+});
+`;
+  await writeFile(testPath, tests);
+}
