@@ -1,3 +1,11 @@
+## 2026-12-29 — off-centre solenoid field direction regression
+
+- Extended `scripts/apply-magnetic-field-vector-invariants.mjs` with an off-centre finite-solenoid axial-field test. It verifies that reversing signed current reverses the axial field away from the centre and preserves equal magnitude within floating-point tolerance.
+- Test-generator commit: `c587d2459746910f6c97ae4c147f77dc5ab07925` on `feature/electromagnetism-model-build-fix`.
+- Android workflow [#89](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52406299915) succeeded: patch application, Node test suite, Web build, Gradle `assembleDebug`, and artifact upload.
+- Android test APK artifact [18095448410](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52406299915/artifacts/18095448410), 1,142,458 bytes; digest `sha256:cbdd445ecacaf8ac750fb94b82bdee15bb74ae34c2be1500fd0783ab6c4f410a`.
+- Automated validation/package evidence only; no physical-device installation or interaction was performed. The finite-solenoid model remains an idealized axial-only teaching model, not a full 3D/FEM solver.
+
 ## 2026-12-28 — straight-wire vector geometry regression verification
 
 - Added idempotent generator `scripts/apply-magnetic-field-vector-invariants.mjs` and wired it into the Android build workflow. It adds tests for arbitrary-point radial/field orthogonality and rotational invariance of field magnitude at equal radius.
