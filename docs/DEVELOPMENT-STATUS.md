@@ -1,3 +1,11 @@
+## 2026-12-29 — Faraday-Lenz superposition and polarity regressions
+
+- Extended `scripts/apply-electromagnetism-models.mjs` with idempotent generated tests for linear superposition of independent flux changes and sign reversal when the total flux change is reversed.
+- Generator commit: `bbe9aaa6b2db5a51af8a6bd5c80310e2ee30a9f2` on `feature/electromagnetism-model-build-fix`.
+- Android workflow [#91](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52504607098) completed successfully on 2026-12-29: project patch application, Node test suite, Web build, Gradle `assembleDebug`, and artifact upload all passed.
+- Android test APK artifact [18138615395](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52504607098/artifacts/18138615395), 1,142,459 bytes; digest `sha256:c67f377113b75a80a2a1e0e20dc490daaf234b97048b0dbcf93a447029087e26`.
+- Automated model/build/package validation only; no physical-device installation or interaction was performed. Faraday-Lenz remains an average-emf teaching model using the stated flux/time inputs; magnetic-field models remain idealized, not full 3D/FEM solvers.
+
 ## 2026-12-29 — off-centre solenoid field direction regression
 
 - Extended `scripts/apply-magnetic-field-vector-invariants.mjs` with an off-centre finite-solenoid axial-field test. It verifies that reversing signed current reverses the axial field away from the centre and preserves equal magnitude within floating-point tolerance.
