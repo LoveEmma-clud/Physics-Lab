@@ -498,6 +498,34 @@ test("straight-wire field remains finite at the regularized conductor axis", asy
 
 console.log("Added straight-wire and finite-solenoid axial teaching models with regression tests.");
 
+if (!tests.includes("Faraday-Lenz emf is linear under superposition of independent flux changes")) {
+  tests += `
+
+test("Faraday-Lenz emf is linear under superposition of independent flux changes", async () => {
+  const { inducedEmfFromFluxChange } = await import("../src/magnetic-field.js");
+  const turns = 240;
+  const initialA = 0.004;
+  const finalA = 0.017;
+  const initialB = -0.006;
+  const finalB = 0.002;
+  const interval = 0.08;
+  const separateA = inducedEmfFromFluxChange(turns, initialA, finalA, interval);
+  const separateB = inducedEmfFromFluxChange(turns, initialB, finalB, interval);
+  const combined = inducedEmfFromFluxChange(turns, initialA + initialB, finalA + finalB, interval);
+  assert.ok(Math.abs(combined - (separateA + separateB)) <= Math.abs(combined) * 1e-12 + 1e-12);
+});
+
+test("Faraday-Lenz emf reverses sign when the total flux change is reversed", async () => {
+  const { inducedEmfFromFluxChange } = await import("../src/magnetic-field.js");
+  const forward = inducedEmfFromFluxChange(180, 0.003, 0.019, 0.12);
+  const reverse = inducedEmfFromFluxChange(180, 0.019, 0.003, 0.12);
+  assert.ok(Math.abs(forward + reverse) <= Math.abs(forward) * 1e-12 + 1e-12);
+});
+`;
+  await writeFile(testPath, tests);
+}
+
+
 if (!tests.includes("straight-wire field is tangent to circles centred on the conductor")) {
   tests += `
 
