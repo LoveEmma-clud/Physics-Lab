@@ -316,3 +316,10 @@ Working branch: `main`
 - Commit: `d6400a98ad8b97a640892bd71d4734ae20919cea` on `feature/electromagnetism-model-build-fix`.
 - Android workflow [#90](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52466010527) had completed patch application, Node tests, and Web build successfully; Gradle `assembleDebug` and artifact upload were still running at the time of this update.
 - The finite-solenoid model remains axial-only and idealized; this test expansion does not make it a full 3D/FEM simulation. No physical-device install/interaction test or production deployment was performed.
+
+
+## 2026-12-29 — finite-solenoid regression build completed
+
+- Android workflow [#90](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52466010527) completed successfully on `d6400a98ad8b97a640892bd71d4734ae20919cea`. Patch application, generated Node regression tests, Web build, Gradle `assembleDebug`, and artifact upload all passed.
+- APK artifact [18120339082](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52466010527/artifacts/18120339082), 1,142,459 bytes; uploaded artifact digest `sha256:395058fc34ee94a874166ccfcbb9c782e006d49fecc3de2c523a422708f50d52`.
+- CI/package validation only; no physical-device install or interaction was performed.
