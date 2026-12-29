@@ -308,3 +308,11 @@ Working branch: `main`
 - Added a regression case using finite extreme flux/time values that previously overflowed before the time normalization.
 - Verified on branch `feature/electromagnetism-model-build-fix`, code commit `e0951017e2fae88de1901fe556d56faa4485bb60`: Android workflow [52237311837](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52237311837) passed all 64 Node tests, completed the Web build, built the Android debug APK, and uploaded artifact [18026761269](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52237311837).
 - APK artifact is a CI build only; no physical-device installation or interaction test was performed. No production deployment or backend changes were made.
+
+
+## 2026-12-29 — finite-solenoid axial symmetry and far-field regressions
+
+- Extended `scripts/apply-magnetic-field-vector-invariants.mjs` with generated regression tests across seven axial positions. The tests verify the finite-solenoid axial field is even under position reflection, odd under current reversal, finite across the sampled domain, and monotonically decreases away from the centre in the tested positive-current configuration.
+- Commit: `d6400a98ad8b97a640892bd71d4734ae20919cea` on `feature/electromagnetism-model-build-fix`.
+- Android workflow [#90](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52466010527) had completed patch application, Node tests, and Web build successfully; Gradle `assembleDebug` and artifact upload were still running at the time of this update.
+- The finite-solenoid model remains axial-only and idealized; this test expansion does not make it a full 3D/FEM simulation. No physical-device install/interaction test or production deployment was performed.
