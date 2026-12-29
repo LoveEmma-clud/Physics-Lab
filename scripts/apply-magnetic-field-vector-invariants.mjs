@@ -51,3 +51,32 @@ test("finite-solenoid off-centre field preserves signed axial direction", async 
 `;
   await writeFile(testPath, tests);
 }
+
+if (!tests.includes("finite-solenoid field is even in position and odd in signed current across the axis")) {
+  tests += `
+
+test("finite-solenoid field is even in position and odd in signed current across the axis", async () => {
+  const { finiteSolenoidAxisField } = await import("../src/magnetic-field.js");
+  const positions = [-0.45, -0.2, -0.08, 0, 0.08, 0.2, 0.45];
+  for (const position of positions) {
+    const forward = finiteSolenoidAxisField(position, 0.025, 0.24, 850, 1.75);
+    const mirrored = finiteSolenoidAxisField(-position, 0.025, 0.24, 850, 1.75);
+    const reversed = finiteSolenoidAxisField(position, 0.025, 0.24, 850, -1.75);
+    assert.ok(Math.abs(forward - mirrored) <= Math.abs(forward) * 1e-12 + 1e-18);
+    assert.ok(Math.abs(forward + reversed) <= Math.abs(forward) * 1e-12 + 1e-18);
+  }
+});
+
+test("finite-solenoid axial field remains finite and decreases in the far field", async () => {
+  const { finiteSolenoidAxisField } = await import("../src/magnetic-field.js");
+  const distances = [0, 0.12, 0.24, 0.5, 1, 2, 4];
+  const values = distances.map(x => finiteSolenoidAxisField(x, 0.025, 0.24, 850, 1.75));
+  assert.ok(values.every(Number.isFinite));
+  assert.ok(values.every(value => value > 0));
+  for (let index = 1; index < values.length; index += 1) {
+    assert.ok(values[index] < values[index - 1], "axial field should decrease away from the solenoid centre");
+  }
+});
+`;
+  await writeFile(testPath, tests);
+}
