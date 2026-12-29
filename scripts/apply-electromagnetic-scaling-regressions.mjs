@@ -30,4 +30,22 @@ test("straight-wire field scales linearly with permeability", async () => {
   await writeFile(testPath, tests);
 }
 
-console.log("Added idempotent SI scaling regressions for straight-wire and finite-solenoid fields.");
+const continuityMarker = "finite-solenoid axial field is locally symmetric and continuous at its centre";
+if (!tests.includes(continuityMarker)) {
+  tests += `
+
+test("${continuityMarker}", async () => {
+  const { finiteSolenoidAxisField } = await import("../src/magnetic-field.js");
+  const epsilon = 1e-6;
+  const centre = finiteSolenoidAxisField(0, 0.02, 0.2, 1000, 2);
+  const left = finiteSolenoidAxisField(-epsilon, 0.02, 0.2, 1000, 2);
+  const right = finiteSolenoidAxisField(epsilon, 0.02, 0.2, 1000, 2);
+  assert.ok(centre > 0);
+  assert.ok(Math.abs(left - right) <= centre * 1e-12);
+  assert.ok(Math.abs((left + right) / 2 - centre) <= centre * 1e-9);
+});
+`;
+  await writeFile(testPath, tests);
+}
+
+console.log("Added idempotent SI scaling and centre-continuity regressions for magnetic-field models.");
