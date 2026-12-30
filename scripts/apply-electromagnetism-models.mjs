@@ -570,3 +570,17 @@ test("zero turns or zero current produces zero finite-solenoid field", async () 
 `;
   await writeFile(testPath, tests);
 }
+
+
+if (!tests.includes("Faraday-Lenz preserves the sign of negative-valued flux changes")) {
+  tests += `
+test("Faraday-Lenz preserves the sign of negative-valued flux changes", async () => {
+  const { inducedEmfFromFluxChange } = await import("../src/magnetic-field.js");
+  const increasingNegativeFlux = inducedEmfFromFluxChange(20, -0.03, -0.01, 0.1);
+  const decreasingNegativeFlux = inducedEmfFromFluxChange(20, -0.01, -0.03, 0.1);
+  assert.ok(Math.abs(increasingNegativeFlux + 4) < 1e-10);
+  assert.ok(Math.abs(decreasingNegativeFlux - 4) < 1e-10);
+});
+`;
+  await writeFile(testPath, tests);
+}
