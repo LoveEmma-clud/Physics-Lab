@@ -1,3 +1,11 @@
+## 2026-12-30 — signed negative-flux Faraday-Lenz regression
+
+- Extended `scripts/apply-electromagnetism-models.mjs` with an idempotent regression for signed flux values below zero: increasing negative flux must produce the same signed Faraday-Lenz response as the equivalent positive flux change, and reversing the change must reverse the emf sign.
+- Commit: `7133b957fb04536a504d1f2af379b321060f13be` on `feature/electromagnetism-model-build-fix`.
+- GitHub Actions Android workflow [run #96](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52729437236) succeeded on 2026-12-30: 77/77 Node tests passed, `npm run build` passed, Gradle `assembleDebug` passed, and APK artifact upload succeeded.
+- Android test APK artifact [18231048904](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52729437236/artifacts/18231048904), 1,142,459 bytes; digest `sha256:977c1f198fec632afd26dc92f72610c3cfb8474617db1ca4daef4ee6a2c1fdc4`.
+- Automated test/build/package validation only; no physical-device installation or interaction was performed. Magnetic-field and induction experiments remain explicitly idealized teaching models, not full 3D/FEM simulations.
+
 ## 2026-12-29 — Faraday-Lenz superposition and polarity regressions
 
 - Extended `scripts/apply-electromagnetism-models.mjs` with idempotent generated tests for linear superposition of independent flux changes and sign reversal when the total flux change is reversed.
