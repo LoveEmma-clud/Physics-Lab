@@ -49,3 +49,27 @@ test("${continuityMarker}", async () => {
 }
 
 console.log("Added idempotent SI scaling and centre-continuity regressions for magnetic-field models.");
+
+const inductionOffsetMarker = "Faraday-Lenz emf is invariant under a constant baseline flux offset";
+if (!tests.includes(inductionOffsetMarker)) {
+  tests += `
+
+test("${inductionOffsetMarker}", async () => {
+  const { inducedEmfFromFluxChange } = await import("../src/magnetic-field.js");
+  const turns = 320;
+  const interval = 0.25;
+  const delta = 0.125;
+  const zeroBased = inducedEmfFromFluxChange(turns, 0, delta, interval);
+  const offset = inducedEmfFromFluxChange(turns, 1_000_000, 1_000_000 + delta, interval);
+  assert.equal(offset, zeroBased);
+});
+
+test("Faraday-Lenz emf is antisymmetric for reversed flux endpoints", async () => {
+  const { inducedEmfFromFluxChange } = await import("../src/magnetic-field.js");
+  const forward = inducedEmfFromFluxChange(320, 1_000_000, 1_000_000.125, 0.25);
+  const reverse = inducedEmfFromFluxChange(320, 1_000_000.125, 1_000_000, 0.25);
+  assert.equal(reverse, -forward);
+});
+`;
+  await writeFile(testPath, tests);
+}
