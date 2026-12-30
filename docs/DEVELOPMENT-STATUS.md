@@ -331,3 +331,12 @@ Working branch: `main`
 - Android workflow [#90](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52466010527) completed successfully on `d6400a98ad8b97a640892bd71d4734ae20919cea`. Patch application, generated Node regression tests, Web build, Gradle `assembleDebug`, and artifact upload all passed.
 - APK artifact [18120339082](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52466010527/artifacts/18120339082), 1,142,459 bytes; uploaded artifact digest `sha256:395058fc34ee94a874166ccfcbb9c782e006d49fecc3de2c523a422708f50d52`.
 - CI/package validation only; no physical-device install or interaction was performed.
+
+
+## 2026-12-30 — Faraday-Lenz baseline-offset and polarity regressions
+
+- Extended `scripts/apply-electromagnetic-scaling-regressions.mjs` with generated regression tests for invariance under a constant baseline flux offset and antisymmetry when the initial/final flux endpoints are reversed.
+- Code commit: `8acdca63f1afba538cd49f352fac75239510dba6` on `feature/electromagnetism-model-build-fix`.
+- Android workflow [#95](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52693432766) completed successfully on 2026-12-30: patch application, Node test suite, Web build, Gradle `assembleDebug`, and artifact upload all passed.
+- Android test APK artifact [18217330804](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52693432766/artifacts/18217330804), 1,142,459 bytes; digest `sha256:5594d3d5fcfea699e0bc2b49d9c5d17237727d25bae4a3b738c63a79254e0a79`.
+- Automated mathematical/build/package validation only; no physical-device installation or interaction was performed. Faraday-Lenz remains an average-emf teaching model using the stated flux/time inputs; magnetic-field models remain idealized, not full 3D/FEM solvers.
