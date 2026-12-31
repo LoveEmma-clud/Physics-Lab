@@ -1,3 +1,10 @@
+## 2026-12-31 follow-up — Faraday-Lenz scaling CI and APK confirmed
+
+- Android workflow [#98](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52951747660) completed successfully on code/test-generator commit `4bd172b76f43a1151080e63a9a432270b28bc05f`.
+- Confirmed workflow steps completed successfully: project patch application, Node test suite, Web build, Gradle `assembleDebug`, and artifact upload.
+- Android test APK artifact [18323164546](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52951747660/artifacts/18323164546), 1,142,458 bytes; archive digest `sha256:2e158e92db5d5ba46ba8639589671a546814bbb458a5dece2225362e99eecd0d`.
+- Automated mathematical regression/build/package validation only; no physical-device installation or interaction test was performed. The magnetic and induction experiments remain idealized teaching models with documented limits.
+
 ## 2026-12-31 — add Faraday-Lenz turns/time scaling regression
 
 - Extended `scripts/apply-electromagnetic-scaling-regressions.mjs` with an idempotent generated test for the SI Faraday-Lenz relationship: doubling turn count doubles induced emf, while doubling the elapsed interval halves it for the same flux change.
