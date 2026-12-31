@@ -584,3 +584,25 @@ test("Faraday-Lenz preserves the sign of negative-valued flux changes", async ()
 `;
   await writeFile(testPath, tests);
 }
+
+
+if (!tests.includes("Faraday-Lenz preserves signed output for extreme opposite-sign flux values")) {
+  tests += `
+test("Faraday-Lenz preserves signed output for extreme opposite-sign flux values", async () => {
+  const { inducedEmfFromFluxChange } = await import("../src/magnetic-field.js");
+  const forward = inducedEmfFromFluxChange(3, -1e308, 1e308, 1e308);
+  const reverse = inducedEmfFromFluxChange(3, 1e308, -1e308, 1e308);
+  assert.equal(forward, -6);
+  assert.equal(reverse, 6);
+  assert.ok(Number.isFinite(forward) && Number.isFinite(reverse));
+});
+
+test("Faraday-Lenz keeps zero emf canonical for equal negative flux", async () => {
+  const { inducedEmfFromFluxChange } = await import("../src/magnetic-field.js");
+  const emf = inducedEmfFromFluxChange(120, -1e308, -1e308, 0.5);
+  assert.equal(emf, 0);
+  assert.equal(Object.is(emf, -0), false);
+});
+`;
+  await writeFile(testPath, tests);
+}
