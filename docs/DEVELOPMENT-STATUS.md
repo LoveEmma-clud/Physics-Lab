@@ -1,3 +1,12 @@
+## 2027-01-01 — overflow-safe Faraday-Lenz extreme-flux regression verified
+
+- Added an idempotent generated regression in `scripts/apply-electromagnetic-scaling-regressions.mjs` for opposite-sign finite flux endpoints whose direct subtraction overflows: `inducedEmfFromFluxChange(1, -Number.MAX_VALUE, Number.MAX_VALUE, Number.MAX_VALUE)` must remain finite and return `-2 V`.
+- Test-generator commit: `adad8af8a221f49783afb9e63408c9d72a7d2ad6` on `feature/electromagnetism-model-build-fix`.
+- Android workflow [#99](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/53053903424) completed successfully on 2026-12-31: generated patch application, `npm test`, Web `npm run build`, Gradle `assembleDebug`, and artifact upload all passed.
+- Android test APK artifact [18366221883](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/53053903424/artifacts/18366221883), 1,142,462 bytes; digest `sha256:55b087c5ed246c812bef1e283b999610b6468efdc0033e4f946ce6ed3fddfab4`.
+- This verifies automated mathematical regression and build/package only; no physical-device installation or interaction test was performed. The Faraday-Lenz and magnetic-field modules remain idealized teaching models with the documented limits, not full 3D/FEM simulation.
+- No production deployment, database migration, secret change, or paid service was involved.
+
 ## 2026-12-31 follow-up — Faraday-Lenz scaling CI and APK confirmed
 
 - Android workflow [#98](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52951747660) completed successfully on code/test-generator commit `4bd172b76f43a1151080e63a9a432270b28bc05f`.
