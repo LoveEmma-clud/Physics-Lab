@@ -91,3 +91,17 @@ test("${inductionScalingMarker}", async () => {
 `;
   await writeFile(testPath, tests);
 }
+
+
+const overflowSafeFluxMarker = "Faraday-Lenz emf remains finite when opposite-sign flux subtraction overflows";
+if (!tests.includes(overflowSafeFluxMarker)) {
+  tests += `
+  
+test("Faraday-Lenz emf remains finite when opposite-sign flux subtraction overflows", async () => {
+  const { inducedEmfFromFluxChange } = await import("../src/magnetic-field.js");
+  const emf = inducedEmfFromFluxChange(1, -Number.MAX_VALUE, Number.MAX_VALUE, Number.MAX_VALUE);
+  assert.equal(emf, -2);
+});
+`;
+  await writeFile(testPath, tests);
+}
