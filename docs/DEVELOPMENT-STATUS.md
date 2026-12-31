@@ -1,3 +1,10 @@
+## 2026-12-31 — add Faraday-Lenz turns/time scaling regression
+
+- Extended `scripts/apply-electromagnetic-scaling-regressions.mjs` with an idempotent generated test for the SI Faraday-Lenz relationship: doubling turn count doubles induced emf, while doubling the elapsed interval halves it for the same flux change.
+- Code/test-generator commit: `4bd172b76f43a1151080e63a9a432270b28bc05f` on `feature/electromagnetism-model-build-fix`.
+- GitHub Actions Android build run [#98](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/52951747660) was queued after the script change. Do not treat the new regression or APK as validated until this run completes successfully and its artifact is confirmed.
+- No production deployment, backend migration, secrets change, or paid service was involved. Models remain idealized teaching models, not full 3D/FEM simulations.
+
 ## 2026-12-30 — signed negative-flux Faraday-Lenz regression
 
 - Extended `scripts/apply-electromagnetism-models.mjs` with an idempotent regression for signed flux values below zero: increasing negative flux must produce the same signed Faraday-Lenz response as the equivalent positive flux change, and reversing the change must reverse the emf sign.
