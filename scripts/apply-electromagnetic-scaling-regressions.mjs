@@ -73,3 +73,21 @@ test("Faraday-Lenz emf is antisymmetric for reversed flux endpoints", async () =
 `;
   await writeFile(testPath, tests);
 }
+
+
+const inductionScalingMarker = "Faraday-Lenz emf scales linearly with turns and inversely with elapsed time";
+if (!tests.includes(inductionScalingMarker)) {
+  tests += `
+
+test("${inductionScalingMarker}", async () => {
+  const { inducedEmfFromFluxChange } = await import("../src/magnetic-field.js");
+  const base = inducedEmfFromFluxChange(12, 0.002, 0.007, 0.1);
+  const doubleTurns = inducedEmfFromFluxChange(24, 0.002, 0.007, 0.1);
+  const doubleInterval = inducedEmfFromFluxChange(12, 0.002, 0.007, 0.2);
+  assert.ok(Math.abs(base + 0.6) < 1e-12);
+  assert.ok(Math.abs(doubleTurns - 2 * base) < 1e-12);
+  assert.ok(Math.abs(doubleInterval - base / 2) < 1e-12);
+});
+`;
+  await writeFile(testPath, tests);
+}
