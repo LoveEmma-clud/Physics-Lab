@@ -105,3 +105,24 @@ test("Faraday-Lenz emf remains finite when opposite-sign flux subtraction overfl
 `;
   await writeFile(testPath, tests);
 }
+
+
+const wireCoreMarker = "straight-wire softened core is finite, continuous, and directionally symmetric";
+if (!tests.includes(wireCoreMarker)) {
+  tests += `
+
+test("${wireCoreMarker}", async () => {
+  const { straightWireField } = await import("../src/magnetic-field.js");
+  const core = 0.01;
+  const centre = straightWireField(0, 0, 2, 4 * Math.PI * 1e-7, core);
+  const positive = straightWireField(1e-6, 0, 2, 4 * Math.PI * 1e-7, core);
+  const negative = straightWireField(-1e-6, 0, 2, 4 * Math.PI * 1e-7, core);
+  assert.deepEqual(centre, { x: 0, y: 0 });
+  assert.ok(Number.isFinite(positive.y) && Number.isFinite(negative.y));
+  assert.ok(positive.y > 0 && negative.y < 0);
+  assert.ok(Math.abs(positive.y + negative.y) <= Math.abs(positive.y) * 1e-12 + 1e-24);
+  assert.ok(Math.abs(positive.y) < 1e-8, "field should approach zero continuously at the softened axis");
+});
+`;
+  await writeFile(testPath, tests);
+}
