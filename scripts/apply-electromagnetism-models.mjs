@@ -12,6 +12,9 @@ export function straightWireField(x, y, currentAmpere = 1, permeability = 4 * Ma
   if (![x, y, currentAmpere, permeability, coreRadiusMeters].every(Number.isFinite) || permeability <= 0 || coreRadiusMeters <= 0) {
     throw new RangeError("Wire coordinates/current/permeability/core radius must be finite; permeability and core radius must be positive");
   }
+  // The exact axis limit is zero regardless of current; avoid an unnecessary
+  // intermediate overflow for very large but finite current values.
+  if (currentAmpere === 0 || (x === 0 && y === 0)) return { x: 0, y: 0 };
   const radius = Math.hypot(x, y, coreRadiusMeters);
   const magnitude = (permeability / (2 * Math.PI)) * (currentAmpere / radius);
   const raw = { x: (-y / radius) * magnitude, y: (x / radius) * magnitude };
