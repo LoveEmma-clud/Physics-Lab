@@ -1,3 +1,12 @@
+## 2027-01-01 — softened straight-wire axis continuity regression verified
+
+- Extended `scripts/apply-electromagnetic-scaling-regressions.mjs` with an idempotent generated regression covering the softened conductor-axis limit: the field is finite and canonical zero at the centre, changes sign symmetrically across the axis, and approaches zero continuously near the softened core.
+- Test-generator commit: `acf968333a5fab94fbc68269442e7e0aa687fe7d` on `feature/electromagnetism-model-build-fix`.
+- Android workflow [#100](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/53103226546) completed successfully on 2027-01-01: generated patch application, Node test suite, Web build, Gradle debug APK build, and artifact upload all passed.
+- Android test APK artifact [18387297047](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/53103226546/artifacts/18387297047), 1,142,463 bytes; digest `sha256:7923a2fdaa26bcc8fa7398b2f19f3311d67d338e68bc6df4e76020168b724287`.
+- Automated model regression/build/package validation only; no physical-device installation or interaction test was performed. The straight-wire model remains an ideal infinitely long wire in a 2D cross-section with a softened core; the solenoid model remains axial-only, not a full 3D/FEM solver.
+- No production deployment, database migration, secret change, or paid service was involved.
+
 ## 2027-01-01 — overflow-safe Faraday-Lenz extreme-flux regression verified
 
 - Added an idempotent generated regression in `scripts/apply-electromagnetic-scaling-regressions.mjs` for opposite-sign finite flux endpoints whose direct subtraction overflows: `inducedEmfFromFluxChange(1, -Number.MAX_VALUE, Number.MAX_VALUE, Number.MAX_VALUE)` must remain finite and return `-2 V`.
