@@ -140,3 +140,19 @@ test("${wireCoreMarker}", async () => {
 `;
   await writeFile(testPath, tests);
 }
+
+
+const wireValidationMarker = "straight-wire model rejects non-finite inputs and non-positive physical constants";
+if (!tests.includes(wireValidationMarker)) {
+  tests += `
+
+test("straight-wire model rejects non-finite inputs and non-positive physical constants", async () => {
+  const { straightWireField } = await import("../src/magnetic-field.js");
+  assert.throws(() => straightWireField(Number.NaN, 0, 1, 4 * Math.PI * 1e-7, 1e-3), RangeError);
+  assert.throws(() => straightWireField(0, 0, 1, 0, 1e-3), RangeError);
+  assert.throws(() => straightWireField(0, 0, 1, 4 * Math.PI * 1e-7, 0), RangeError);
+  assert.throws(() => straightWireField(0, 0, Number.POSITIVE_INFINITY, 4 * Math.PI * 1e-7, 1e-3), RangeError);
+});
+`;
+  await writeFile(testPath, tests);
+}
