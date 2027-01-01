@@ -1,3 +1,12 @@
+## 2027-01-02 — straight-wire input validation regression verified
+
+- Extended `scripts/apply-electromagnetic-scaling-regressions.mjs` with a generated regression covering invalid straight-wire model inputs: non-finite coordinates/current, non-positive permeability, and non-positive softened-core radius must raise `RangeError`.
+- Test-generator commit: `964477b38501b77dec5c02b10951ef78f98148e5` on `feature/electromagnetism-model-build-fix`.
+- Android workflow [#104](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/53214831739) completed successfully on 2027-01-02. The generated project patch, Node test/Web build step, Gradle `assembleDebug`, and APK artifact upload all passed.
+- Android test APK artifact [18430893830](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/53214831739/artifacts/18430893830), 1,142,549 bytes; digest `sha256:486ac91585477a5af7b9a9acd12e0f7a0efec18115cff52b7a7f8aa9651994db`.
+- This is automated model regression/build/package validation only; no physical-device installation or interaction test was performed. The straight-wire model remains an ideal infinitely long wire in a 2D cross-section with a softened core; the finite-solenoid model remains axial-only, not a full 3D/FEM solver.
+- No production deployment, database migration, secret change, or paid service was involved.
+
 ## 2027-01-01 — softened straight-wire axis continuity regression verified
 
 - Extended `scripts/apply-electromagnetic-scaling-regressions.mjs` with an idempotent generated regression covering the softened conductor-axis limit: the field is finite and canonical zero at the centre, changes sign symmetrically across the axis, and approaches zero continuously near the softened core.
