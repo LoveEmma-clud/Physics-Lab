@@ -107,6 +107,20 @@ test("Faraday-Lenz emf remains finite when opposite-sign flux subtraction overfl
 }
 
 
+
+const wireAxisExtremeMarker = "straight-wire exact axis remains zero for extreme finite current";
+if (!tests.includes(wireAxisExtremeMarker)) {
+  tests += `
+  
+test("straight-wire exact axis remains zero for extreme finite current", async () => {
+  const { straightWireField } = await import("../src/magnetic-field.js");
+  const field = straightWireField(0, 0, Number.MAX_VALUE, 4 * Math.PI * 1e-7, 1e-3);
+  assert.deepEqual(field, { x: 0, y: 0 });
+});
+`;
+  await writeFile(testPath, tests);
+}
+
 const wireCoreMarker = "straight-wire softened core is finite, continuous, and directionally symmetric";
 if (!tests.includes(wireCoreMarker)) {
   tests += `
