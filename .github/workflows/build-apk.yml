@@ -51,6 +51,9 @@ jobs:
         run: |
           npm test
           npm run build
+          test -s dist/index.html
+          test -s dist/src/magnetic-field.js
+          test -s dist/src/lorentz-force.js
           mkdir -p android/app/src/main/assets/src
           cp dist/index.html android/app/src/main/assets/index.html
           cp dist/src/magnetic-field.js android/app/src/main/assets/src/magnetic-field.js
@@ -58,6 +61,8 @@ jobs:
       - name: Build debug APK
         working-directory: physics-lab/android
         run: gradle assembleDebug
+      - name: Verify debug APK output
+        run: test -s physics-lab/android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Physics-Lab-Android-Test-APK
