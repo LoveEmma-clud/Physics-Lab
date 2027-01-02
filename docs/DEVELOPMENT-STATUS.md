@@ -1,3 +1,11 @@
+## 2027-01-02 — finite-solenoid invalid-parameter regression and Android build verified
+
+- Added generated regression coverage requiring the finite-solenoid axial teaching model to reject negative turn density and zero/negative permeability with `RangeError`.
+- Code/test-generator commit: `d52052bc430354da70059190b3e876d8e48c165b` on `feature/electromagnetism-model-build-fix`.
+- GitHub Actions Android workflow [#105](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/53259167626) completed successfully: generated source patches, Node test/Web build, Gradle `assembleDebug`, and APK artifact upload all passed.
+- Android test APK artifact [18450091887](https://github.com/LoveEmma-clud/Physics-Lab/actions/runs/53259167626/artifacts/18450091887), 1,142,548 bytes; digest `sha256:462e33dbf4409bec24aeb66b73dc93d043ea7267ac9b39469afc8cf3ae95e256`.
+- Automated validation and packaging only; no physical-device installation or interaction test was performed. The wire remains an ideal infinitely long 2D cross-section model with softened core; the solenoid remains an axial-only finite-solenoid model, not a full 3D/FEM solver.
+
 ## 2027-01-02 — straight-wire input validation regression verified
 
 - Extended `scripts/apply-electromagnetic-scaling-regressions.mjs` with a generated regression covering invalid straight-wire model inputs: non-finite coordinates/current, non-positive permeability, and non-positive softened-core radius must raise `RangeError`.
