@@ -609,3 +609,11 @@ test("Faraday-Lenz keeps zero emf canonical for equal negative flux", async () =
 `;
   await writeFile(testPath, tests);
 }
+
+
+test("finite-solenoid rejects negative turn density and non-positive permeability", async () => {
+  const { finiteSolenoidAxisField } = await import("../src/magnetic-field.js");
+  assert.throws(() => finiteSolenoidAxisField(0, 0.02, 0.2, -1, 2), RangeError);
+  assert.throws(() => finiteSolenoidAxisField(0, 0.02, 0.2, 1000, 2, 0), RangeError);
+  assert.throws(() => finiteSolenoidAxisField(0, 0.02, 0.2, 1000, 2, -1), RangeError);
+});
